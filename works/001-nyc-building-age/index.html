@@ -130,7 +130,7 @@ function layout() {
   $("slot").style.width = $("field").style.width = $("list").style.width = $("icons").style.width = column + "px";
   for (const n of ["slot", "field", "list"]) $(n).style.marginLeft = -column / 2 + "px";
   $("icons").style.width = column + 24 + "px"; $("icons").style.marginLeft = -column / 2 - 12 + "px"; $("icons").style.top = Math.max(H - 87 * V, baseY + 26) + "px"; $("upright").style.display = H < 420 && W > H && mode !== "type" ? "grid" : "none"; $("leave").style.left = C + column / 2 - 46 + "px";
-  sized(); flags(); wake();
+  sized(); if (house && around) map(); flags(); wake();
 }
 const high = { map: 0, sheet: 0 };
 function sized() {                                                         // the map gets what the words leave, and no word is ever cut off
@@ -293,7 +293,7 @@ function suggestions(r) {
   const seen = new Set(), all = [];
   for (const f of r.features) {
     const p = f.properties, pad = p.addendum?.pad; if (!pad?.bin || !/^\d/.test(p.name) || /GARAGE|REAR|AIR RIGHTS/.test(p.name) || seen.has(p.name + p.borough)) continue;
-    seen.add(p.name + p.borough); all.push({ bin: pad.bin, bbl: pad.bbl, name: nice(p.name), where: [p.neighbourhood, p.borough].filter((v, i, a) => v && a.indexOf(v) === i).join(", "), lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] });
+    seen.add(p.name + p.borough); all.push({ bin: pad.bin, bbl: pad.bbl, name: nice(p.name), where: [p.neighbourhood, p.borough].filter((v, i, a) => v && a.indexOf(v) === i).join(", ").replaceAll("'", "’"), lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] });
   }
   return all;
 }
@@ -418,22 +418,31 @@ const TONE = ["94,62,52", "168,84,68", "201,138,92", "206,176,120", "150,176,166
 const fill = () => { $("name").textContent = house.name || "Your building"; $("where").textContent = house.where || ""; $("why").textContent = why(house) || ""; sized(); if (!around) neighbors(); else map(); };
 $("more").onclick = () => { if (house) { fill(); want({ sheet: 1 }); } };
 async function neighbors() {
-  const h = house, size = sizes(); around = { list: [] }; map(); $("right").textContent = "Not yours? Tap the right one."; if (!h.lat) return;
+  const h = house, near = async ({ lat, lon, e, reach }, more) => {        // every building that touches the map, also one that is larger than it
+    const x = (reach + more) / e, y = (reach * .66 + more) / NORTH, edge = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([a, b]) => `${(lon + a * x).toFixed(6)} ${(lat + b * y).toFixed(6)}`).join();
+    const list = (await ask(query({ select: "bin,construction_year,feature_code,the_geom", where: `intersects(the_geom,'POLYGON((${edge}))')`, limit: 500 }))).filter(b => b.the_geom && b.feature_code !== "5110");
+    await Promise.all(list.map(async b => { b.row = await known(b.bin) || outside(b.bin, b.construction_year); })); return list;
+  };
+  around = { list: [] }; map(); $("right").textContent = "Not yours? Tap the right one."; if (!h.lat) return;
   try {
-    const list = (await ask(query({ select: "bin,construction_year,feature_code,the_geom", where: `within_circle(the_geom,${h.lat},${h.lon},${Math.ceil(size.reach * 1.25)})`, limit: 500 }))).filter(b => b.the_geom && b.feature_code !== "5110");
-    await Promise.all(list.map(async b => { b.row = await known(b.bin) || outside(b.bin, b.construction_year); }));
+    const first = view([]), more = 35; let list = await near(first, more); if (house !== h) return;
+    const own = view(list); if (own.reach > NEAR || Math.max(Math.abs(own.lon - first.lon) * own.e, Math.abs(own.lat - first.lat) * NORTH) > more) list = await near(own, 3).catch(() => list);      // a large building, or one whose middle lies far from its door
     if (house === h) { around = { list, at: now.sheet > .02 ? clock : clock - 1000 }; map(); wake(); }
   } catch { if (house === h) { around = null; $("right").textContent = "The city’s building file isn’t answering. Please try again in a minute."; } }      // the next push up asks again
 }
-const sizes = () => { const w = $("map").clientWidth || column; return { w, reach: 82, k: w / 2 / 82 }; };
+const NEAR = 82, FAR = 240, NORTH = 110950;                                // meters from the middle of the map to its side, and meters a degree
+function view(list) {                                                      // the middle of the map is the middle of the building. A large one is shown from farther away, so that it is seen whole, up to where the edge of the map fades
+  const w = $("map").clientWidth || column, e = 111320 * Math.cos(house.lat * Math.PI / 180), all = list.find(b => b.bin === house.bin)?.the_geom.coordinates.flatMap(p => p[0]); if (!all) return { w, e, lon: house.lon, lat: house.lat, reach: NEAR };
+  const [lon, lat] = [0, 1].map(i => (Math.min(...all.map(q => q[i])) + Math.max(...all.map(q => q[i]))) / 2);
+  return { w, e, lon, lat, reach: clamp(Math.max(...all.map(([x, y]) => Math.hypot((x - lon) * e, (y - lat) * NORTH * w / high.map))) / .78, NEAR, FAR) };
+}
 function map() {
-  const c = $("map"), m = c.getContext("2d"), { w, k } = sizes(); c.width = w * DPR; c.height = high.map * DPR; if (!around || !house.lat) return;
-  const e = 111320 * Math.cos(house.lat * Math.PI / 180), o = around.at === undefined ? 0 : soft(0, 380, clock - around.at), mine = around.list.find(b => b.bin === house.bin);
-  let cx = house.lon, cy = house.lat; if (mine) { const p = mine.the_geom.coordinates[0][0], a = p.map(q => q[0]), b = p.map(q => q[1]); cx = (Math.min(...a) + Math.max(...a)) / 2; cy = (Math.min(...b) + Math.max(...b)) / 2; }
+  const c = $("map"), m = c.getContext("2d"), { w, e, lon: cx, lat: cy, reach } = view(around?.list || []), k = w / 2 / reach; c.width = w * DPR; c.height = high.map * DPR; if (!around || !house.lat) return;
+  const o = around.at === undefined ? 0 : soft(0, 380, clock - around.at);
   m.setTransform(DPR, 0, 0, DPR, 0, 0);
   for (const b of [...around.list].sort((a, z) => (a.bin === house.bin) - (z.bin === house.bin))) {
     const own = b.bin === house.bin, r = b.row, band = r.how === "?" ? -1 : r.how === "o" && r.value || "hapn".includes(r.how) ? bandOf(r.value) : r.value, tone = band < 0 ? "120,124,124" : TONE[band]; b.path = new Path2D();
-    for (const poly of b.the_geom.coordinates) for (const ring of poly) { ring.forEach(([x, y], i) => b.path[i ? "lineTo" : "moveTo"](w / 2 + (x - cx) * e * k, high.map / 2 - (y - cy) * 110950 * k)); b.path.closePath(); }
+    for (const poly of b.the_geom.coordinates) for (const ring of poly) { ring.forEach(([x, y], i) => b.path[i ? "lineTo" : "moveTo"](w / 2 + (x - cx) * e * k, high.map / 2 - (y - cy) * NORTH * k)); b.path.closePath(); }
     m.fillStyle = `rgba(${tone},${(own ? 1 : .3) * o})`; m.fill(b.path, "evenodd"); m.lineWidth = own ? 1 : .6; m.strokeStyle = own ? `rgba(${INK},${.9 * o})` : `rgba(255,255,255,${.75 * o})`; m.stroke(b.path);
   }
 }
@@ -527,11 +536,11 @@ function draw() {
     const w = [...text].map(d => mix(WIDEST, digit[d] - .035, tight)), all = w.reduce((a, b) => a + b, 0); let at = C - all / 2 * size;
     for (let i = 0; i < 5; i++) { const d = text[i] || ""; if (spans[i].textContent !== d) spans[i].textContent = d; if (d) { spans[i].style.transform = `translate3d(${at + (w[i] - digit[d]) / 2 * size}px,0,0)`; at += w[i] * size; } }
   }
-  const slot = $("slot"), y0 = Math.max(H - 89 * V, baseY + 29), up = now.up, way = rise ? up : 1, high = rise ? mix(y0, 20, up) : 20 + 12 * (1 - up), there = rise ? 1 : soft(.45, .95, up); slot.style.transform = `translate3d(0,${high}px,0)`; slot.style.borderColor = `rgba(${INK},${mix(.55, .4, way)})`;
+  const slot = $("slot"), y0 = Math.max(H - 89 * V, Math.min(baseY + 35, H - 64)), up = now.up, way = rise ? up : 1, high = rise ? mix(y0, 20, up) : 20 + 12 * (1 - up), there = rise ? 1 : soft(.45, .95, up); slot.style.transform = `translate3d(0,${high}px,0)`; slot.style.borderColor = `rgba(${INK},${mix(.55, .4, way)})`;
   const [glass, hint] = slot.children, half = (24 + 11 + hintWide) / 2; glass.style.transform = `translateX(${mix(column / 2 - half, 16, way)}px)`; hint.style.transform = `translateX(${mix(column / 2 - half + 35, 50, way)}px)`; hint.style.opacity = .8 * (1 - soft(.9, 1, way));
   $("field").style.transform = up > .85 || !rise ? `translateY(${high - 20}px)` : "none"; $("leave").style.transform = `translateY(${high - 20}px)`;      // in its real place while it gets the keyboard, or an iPhone scrolls after it
   $("shot").style.transform = `translateY(${18 * (1 - now.picture)}px) scale(${mix(.97, 1, now.picture)})`; $("sheet").style.transform = `translate3d(0,${(1 - now.sheet) * travelled()}px,0)`;
-  const covered = now.sheet * travelled() > 90; if (last.covered !== covered) { last.covered = covered; $("foot").style.display = covered ? "block" : "none"; }      // it has to come and go: only then does Safari look at the color anew
+  const soon = (now.sheet + rate.sheet * 140) * travelled(), covered = soon > (last.covered ? 34 : 64); if (last.covered !== covered) { last.covered = covered; $("foot").style.display = covered ? "block" : "none"; }      // it has to come and go: only then does Safari look at the color anew. It needs a seventh of a second to fade over, so it gets to know that much earlier (measured on Apple's virtual iPhones)
   const free = (...k) => 1 - soft(.02, .25, Math.max(...k.map(k => on[k] ? 0 : now[k]))), late = free("ask", "list", "slot"), title = free("number", "span", "said");
   const o = { ask: now.ask * title, about: now.about * .82 * title, label: now.label * late, number: now.number * late * free("span"), span: now.span * free("number"), said: now.said * late, slot: now.slot * there, icons: now.icons * (1 - soft(0, .5, now.sheet)), share: h && !"?!".includes(h.how) ? 1 : 0, list: now.list * soft(.96, 1, up) * free("ask") * title, picture: soft(0, .5, now.picture), shot: soft(.42, 1, now.picture), keep: soft(.6, 1, now.picture), sheet: +(now.sheet > .004), field: rise ? soft(.9, 1, up) : now.slot * there, leave: rise ? soft(.6, 1, up) : now.slot * there };
   for (const k in o) if (last[k] !== o[k]) { last[k] = o[k]; const e = $(k); e.style.opacity = o[k]; e.style.visibility = o[k] < .005 && !(k === "field" && on.up) ? "hidden" : "visible"; }
