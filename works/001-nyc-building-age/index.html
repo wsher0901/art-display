@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>NYC Building Age</title>
+<meta property="og:title" content="How old is your building?">
+<meta property="og:description" content="Type any New York City address and see the year its building went up.">
+<link rel="icon" href="data:,">
+<meta name="description" content="Type any New York City address and see the year its building went up.">
+<!-- Made by 30_page.py. Everything that moves is worked out in step(), one picture after the other, so that the page can also be filmed. -->
+<style>
+@font-face{font-family:News;font-weight:300;src:url(title-300.ttf)}
+@font-face{font-family:News;font-weight:400;src:url(title-400.ttf)}
+@font-face{font-family:Text;src:url(text-400.woff2)}
+:root{color-scheme:only light;--u:1;--v:1;--z:1;--side:34px}
+*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#em{position:absolute;visibility:hidden;white-space:nowrap;font:400 100px/1 Text}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#dfdeda;color:#20282b;font:400 calc(15px*var(--z))/1.45 Text,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:none}
+body{position:fixed;inset:0}
+#stage{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#air{position:absolute;left:0;top:0;width:100%;height:100%}
+#city>*{position:absolute;left:0;top:0;display:block;max-width:none;pointer-events:none;transform-origin:0 0;will-change:transform}
+#grain{position:absolute;inset:0;pointer-events:none;background-size:64px}
+#ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#melt{position:absolute;left:0;right:0;top:0;height:130px;background:linear-gradient(#fff,rgba(255,255,255,0));pointer-events:none}
+@media(prefers-color-scheme:dark){#melt{opacity:0}}
+.flag{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;font-size:calc(13px*var(--z));line-height:1.24;will-change:transform;pointer-events:none;text-shadow:0 0 5px #e4e3e0,0 0 12px #e4e3e0}
+.flag i{position:absolute;background:#20282b;opacity:.8}.flag span{position:absolute}.flag b{font-weight:400;opacity:.68}
+#aloud{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.say{position:absolute;left:0;right:0;text-align:center;pointer-events:none;white-space:nowrap}
+h1{font:300 calc(46px*var(--u))/1.04 News,serif;letter-spacing:-.022em}
+#about{font-size:calc(15px*var(--v));opacity:.82}
+#label{font-size:calc(15px*var(--v));line-height:1.3}
+#number{position:absolute;left:0;top:0;font:300 calc(112px*var(--u))/1 News,serif;pointer-events:none}
+#number span{position:absolute;left:0;top:0;will-change:transform}
+#span{font:300 calc(58px*var(--u))/1 News,serif;letter-spacing:-.03em}#span small{font-size:.38em;letter-spacing:0;margin:0 .42em 0 .45em}
+#said{font:400 calc(22px*var(--u))/1.24 News,serif;letter-spacing:-.012em}#said small{font-size:.86em}
+svg{display:block;fill:none;stroke:#20282b;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:1.5px solid #20282b;outline-offset:3px;border-radius:8px}
+#slot{position:absolute;left:50%;top:0;height:52px;border-radius:26px;border:.7px solid rgba(32,40,43,.55);display:flex;align-items:center;font-size:calc(16px*var(--z));will-change:transform}
+#slot svg{position:absolute;left:0;top:14px}#slot span{position:absolute;left:0;top:14px;line-height:1.375;opacity:.8;white-space:nowrap}
+#field{position:absolute;left:50%;top:20px;height:52px;border:0;background:none;padding:0 46px 0 50px;font:400 calc(17px*var(--z))/1.3 Text,sans-serif;color:#20282b;caret-color:#a34a37;border-radius:26px;outline:none;-webkit-appearance:none;appearance:none;user-select:text;-webkit-user-select:text}
+#field::placeholder{color:#20282b;opacity:.45}
+#leave{position:absolute;top:20px;width:46px;height:52px;display:grid;place-items:center}
+#list{position:absolute;left:50%;top:84px}
+#list button{display:block;width:100%;height:63px;text-align:left;padding:10px 0 11px;border-bottom:.7px solid rgba(32,40,43,.22);font-size:calc(18px*var(--z));line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list small{display:block;font-size:calc(13.5px*var(--z));opacity:.66}#list p{padding:12px 0;opacity:.8}
+#icons{position:absolute;left:50%;display:flex;justify-content:space-between}#icons button{width:48px;height:48px;display:grid;place-items:center}
+#sheet{position:absolute;left:0;right:0;bottom:0;border-radius:30px 30px 0 0;padding:30px var(--side) 0;background:linear-gradient(rgba(242,241,238,.8),rgba(236,236,233,.9));-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);box-shadow:inset 0 .6667px 0 #fff,0 -12px 50px rgba(34,42,46,.14);touch-action:none;overflow:hidden}
+#sheet>div{max-width:400px;margin:0 auto}
+#sheet u{position:absolute;left:50%;top:10px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#20282b;opacity:.22}
+#sheet h2{font:400 calc(25px*var(--z))/1.15 News,serif;letter-spacing:-.012em}#where{opacity:.7;font-size:calc(14px*var(--z))}
+#map{display:block;width:100%;margin:10px 0 2px;touch-action:manipulation;-webkit-mask-image:radial-gradient(closest-side,#000 66%,transparent);mask-image:radial-gradient(closest-side,#000 66%,transparent);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+#right{font-size:calc(13.5px*var(--z));opacity:.7;text-align:center}#why{margin-top:14px}#from{margin-top:12px;font-size:calc(12.5px*var(--z));line-height:1.4;opacity:.62;text-wrap:balance}
+@media(min-width:600px){#sheet{left:50%;right:auto;width:468px;margin-left:-234px}}
+#upright{position:absolute;inset:0;display:none;place-items:center;background:#dfdeda;font:400 calc(24px*var(--z)) News,serif}
+#picture{position:absolute;inset:0;background:rgb(222,222,218);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;touch-action:auto}
+#picture img{max-height:78%;max-width:78%;border-radius:18px;box-shadow:0 14px 50px rgba(34,42,46,.22);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+</style>
+</head>
+<body>
+<main id="stage">
+  <i id="em" aria-hidden="true">0123456789</i>
+  <canvas id="air" aria-hidden="true"></canvas>
+  <div id="city" aria-hidden="true"></div>
+  <i id="grain"></i><canvas id="ink" aria-hidden="true"></canvas>
+  <div id="flags" aria-hidden="true"></div>
+  <div id="melt"></div>
+  <h1 class="say" id="ask">How old is<br>your building?</h1>
+  <p class="say" id="about">75,000 New York buildings,<br>from oldest to newest.<br>Any address in the five boroughs works.</p>
+  <p id="aloud" role="status"></p>
+  <div id="answer" aria-hidden="true">
+    <p class="say" id="label"></p><div id="number" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><p class="say" id="span"></p><p class="say" id="said"></p>
+  </div>
+  <button id="slot" aria-label="Type your address"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="10.4" cy="10.4" r="6.7"/><path d="M15.4 15.4 20.6 20.6"/></svg><span>Type your address</span></button>
+  <div id="list" role="listbox" aria-label="Addresses"></div>
+  <input id="field" type="text" inputmode="text" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type your address" aria-label="Your address">
+  <button id="leave" aria-label="Close the search"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+  <nav id="icons">
+    <button id="again" aria-label="New address"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="10.4" cy="10.4" r="6.7"/><path d="M15.4 15.4 20.6 20.6"/></svg></button>
+    <button id="more" aria-label="More about this building"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5.5 14.5 12 8.800l6.500 5.700"/></svg></button>
+    <button id="share" aria-label="Share"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 14.600V3.400M8.200 7 12 3.200 15.800 7M7.600 10H5.400v10.600h13.200V10h-2.200"/></svg></button>
+  </nav>
+  <section id="sheet" aria-label="More about this building"><u></u><div><h2 id="name"></h2><p id="where"></p><canvas id="map"></canvas><p id="right">Not yours? Tap the right one.</p><p id="why"></p><p id="from">Data: City of New York (photo: CC&nbsp;BY&nbsp;4.0, edited), Council on Vertical Urbanism, ©&nbsp;OpenStreetMap. Your address goes only to the city’s own search, and nothing is saved.</p></div></section>
+  <div id="upright">Please turn your phone upright.</div>
+  <div id="picture"><img id="shot" alt="A picture with the year of your building"><p id="keep">Press and hold the picture to save it.</p></div>
+</main>
+<script>
+"use strict";
+const F = {"more":533.3333333333334,"up":300,"down":1300,"shore":981,"total":75563,"files":["1000","1001","1002","1003","1004","1005","1006","1007","1008","1009","1010","1011","1012","1013","1014","1015","1016","1017","1018","1019","1020","1021","1022","1023","1024","1025","1026","1027","1028","1029","1030","1031","1032","1033","1034","1035","1036","1037","1038","1039","1040","1041","1042","1043","1044","1045","1046","1047","1048","1049","1050","1051","1052","1053","1054","1055","1056","1057","1058","1059","1060","1061","1062","1063","1064","1065","1066","1067","1068","1069","1070","1071","1072","1073","1074","1075","1076","1077","1078","1079","1080","1081","1082","1083","1084","1085","1086","1087","1088","1089","1090","1091","1795","1798","3000","3057","3059","3060","3061","3062","3063","3064","3065","3066","3067","3068","3069","3250","3251","3255","3256","3257","3258","3259","3318","3319","3320","3321","3322","3323","3324","3325","3327","3328","3329","3330","3331","3332","3333","3334","3335","3336","3337","3338","3339","3340","3341","3342","3343","3344","3345","3346","3347","3348","3349","3350","3378","3379","3387","3388","3389","3390","3391","3392","3393","3394","3395","3396","3397","3398","3399","3400","3401","3402","3404","3405","3406","3407","3408","3411","3412","3413","3414","3415","3416","3417","3418","3419","3420","3421","3422","3423","3424","3425","3426","3427","3428","3429","3430","4000","4001","4002","4003","4004","4005","4006","4007","4008","4009","4010","4011","4012","4013","4014","4015","4016","4017","4018","4019","4020","4021","4022","4024","4025","4026","4307","4311","4312","4314","4315","4430","4431","4432","4433","4434","4435","4436","4437","4438","4439","4440","4441","4442","4443","4444","4445","4446","4447","4448","4449","4450","4451","4453","4454","4455","4456","4457","4458","4459","4461","4462","4463","4464","4467","4468","4518","4519","4529","4530","4531","4532","4533","4534","4535","4536","4537","4538","4539","4540","4541","4542","4543","4544","4545","4546","4547","4548","4549","4550","4551","4552","4555","4559","4563","4565","4566","4590","4593","4594","4595","4596","4597","4598","4599","4600","4601","4602","4603","4605","4607","4608","4609","4611","4614","4615","4616","4617","4618","4619","4620","4621","4622","4623","4624","4625","4626"],"at":[91.9,93.5,95.4,97.7,100.0,102.3,104.6,107.0,109.2,111.2,113.0,114.2,115.2,115.9,116.6,117.3,117.9,118.6,119.2,119.9,120.5,121.2,121.8,122.4,123.1,123.7,124.3,124.9,125.5,126.1,126.7,127.3,127.9,128.5,129.1,129.7,130.3,130.8,131.4,131.9,132.5,133.0,133.6,134.4,135.9,138.8,143.8,149.9,155.1,158.5,160.4,161.7,162.8,163.8,164.9,165.9,166.9,168.0,169.0,170.0,171.0,172.1,173.1,174.1,175.2,176.5,178.2,180.2,182.7,185.5,188.9,193.6,200.8,211.2,223.8,236.0,246.9,259.2,280.2,319.5,380.1,450.1,508.8,544.5,561.4,569.4,574.9,579.6,583.8,587.8,591.6,594.4,596.0,597.0,598.3,600.7,604.2,608.8,614.4,620.9,627.7,634.1,639.9,645.5,651.6,659.4,669.9,683.2,698.8,715.6,732.2,747.3,760.7,772.7,784.2,795.6,806.9,817.5,827.5,837.4,848.2,860.4,873.3,886.0,898.5,911.7,926.2,941.5,956.5,970.3,983.0,995.5,1009.2,1024.8,1042.4,1060.9,1078.6,1093.9,1106.3,1116.7,1126.7,1137.5,1148.6,1158.7,1166.9,1173.7,1181.2,1191.4,1204.9,1221.6,1240.5,1260.6,1280.7,1299.3,1316.0,1330.9,1344.5,1357.8,1371.6,1387.3,1405.6,1429.7,1460.2,1494.2,1529.4,1564.8,1603.1,1648.0,1699.3,1757.1,1822.3,1894.6,1969.7,2036.1,2087.6,2128.7,2168.4,2220.6,2309.8,2493.6,2802.1,3189.4,3560.1,3818.4,3888.2,3888.2,3888.2,3889.6,3914.1,3956.7,4015.4,4088.1,4163.4,4246.7,4312.7,4346.0,4372.0,4393.6,4414.4,4443.6,4491.7,4559.5,4634.3,4703.6,4769.1,4842.0,4927.2,5019.4,5114.5,5216.8,5333.9,5464.2,5677.8,5751.1,5789.2,5811.4,5825.1,5838.6,5856.0,5881.1,5916.1,5957.0,5994.8,6023.3,6043.1,6058.5,6072.7,6087.6,6104.7,6126.7,6155.1,6187.5,6218.1,6242.4,6259.8,6273.0,6285.8,6300.2,6317.5,6339.1,6366.0,6402.3,6446.3,6491.1,6530.5,6564.7,6596.4,6623.7,6645.8,6663.4,6679.0,6694.2,6708.9,6723.3,6737.7,6752.5,6766.8,6778.6,6786.9,6792.2,6796.1,6800.2,6805.0,6810.3,6816.2,6824.0,6834.9,6848.9,6864.1,6878.7,6892.0,6904.6,6916.7,6928.1,6938.1,6946.6,6954.9,6964.1,6974.8,6987.1,7001.7,7019.0,7038.9,7060.3,7082.0,7103.5,7125.3,7148.2,7172.3,7195.9,7216.1,7231.9,7244.1,7254.4,7264.5,7275.1,7284.3,7291.8,7300.3,7311.7,7327.4,7385.8,7402.0,7416.2,7426.8,7430.7,7430.7,7430.7],"part":[2e-05,2e-05,2e-05,2e-05,2e-05,2e-05,2e-05,2e-05,2e-05,2e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,5e-05,7e-05,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.00012,0.00012,0.00012,0.00012,0.00015,0.00015,0.00015,0.00017,0.00024,0.00024,0.00027,0.00027,0.00029,0.00029,0.00039,0.00167,0.00179,0.00187,0.00189,0.00201,0.00201,0.00204,0.00216,0.00228,0.0023,0.0025,0.00262,0.00286,0.00298,0.00303,0.00313,0.00327,0.00347,0.00366,0.00414,0.00431,0.00473,0.00504,0.00516,0.00541,0.00599,0.00722,0.0087,0.01037,0.01173,0.01277,0.01357,0.0143,0.01568,0.0168,0.01786,0.02005,0.02077,0.02143,0.02366,0.02501,0.02761,0.0295,0.03093,0.03226,0.03587,0.03805,0.04016,0.04249,0.04344,0.04603,0.04756,0.05044,0.05342,0.05757,0.06052,0.0628,0.06462,0.06588,0.06687,0.06927,0.07218,0.07296,0.07383,0.0748,0.07609,0.07773,0.07955,0.08299,0.08612,0.08968,0.09407,0.09657,0.09863,0.10064,0.10234,0.10413,0.10636,0.10864,0.11152,0.11649,0.12001,0.12505,0.12798,0.13324,0.1393,0.14766,0.15818,0.1648,0.17321,0.19132,0.20586,0.21497,0.22307,0.2302,0.23575,0.24595,0.25332,0.25914,0.31559,0.42226,0.47918,0.48209,0.48486,0.48715,0.49146,0.49499,0.49907,0.50128,0.50561,0.53579,0.53988,0.54415,0.54738,0.55032,0.55785,0.56101,0.56318,0.56487,0.56617,0.60775,0.61172,0.61649,0.62227,0.62966,0.65661,0.66606,0.67347,0.68789,0.69491,0.73419,0.75279,0.75354,0.75405,0.75462,0.75976,0.76098,0.76232,0.76347,0.77033,0.78673,0.78818,0.78862,0.78873,0.7889,0.80037,0.80127,0.80296,0.80443,0.80762,0.82241,0.82422,0.82559,0.82711,0.82881,0.83545,0.83721,0.83923,0.84277,0.84569,0.85691,0.85932,0.86167,0.86544,0.86775,0.87653,0.87792,0.87912,0.88056,0.88199,0.88718,0.88849,0.88988,0.89112,0.89273,0.89614,0.897,0.89748,0.89791,0.89875,0.90019,0.90076,0.90176,0.90277,0.90346,0.9053,0.90769,0.90965,0.9114,0.91322,0.91477,0.91618,0.91894,0.91975,0.92142,0.92251,0.925,0.92611,0.92813,0.93042,0.93513,0.93854,0.94152,0.94426,0.94753,0.95135,0.95486,0.95875,0.96255,0.96518,0.96721,0.96866,0.97055,0.97234,0.9734,0.97535,0.97856,0.98168,0.98526,0.98749,0.98964,0.99166,0.99407,0.99594,0.99786,0.99921,1.0],"edges":[1902,1932,1945,1960,1980,2000,2010],"begin":[423.4,3804.4,5735.0,5989.9,6390.6,6764.9,6988.4,7233.7,7479.4],"names":[["Fraunces Tavern",1719,91.9,964.0,-92,-98],["St. Paul’s Chapel",1766,149.9,909.0,-92,-92],["City Hall",1811,596.0,938.6,-128,-254],["Trinity Church",1846,941.5,892.1,-212,-236],["St. Patrick’s",1879,1405.6,879.0,-254,-326],["The Dakota",1884,1564.8,924.9,-362,-368],["Carnegie Hall",1891,1969.7,912.9,-362,-362],["Grant’s Tomb",1897,2309.8,932.6,-386,-410],["Flatiron",1902,3818.4,880.7,-338,-338],["One Times Square",1904,3873.6,876.5,-332,-392],["The Plaza",1907,3914.1,884.0,-356,-350],["New York Public Library",1911,4163.4,931.7,-398,-446],["Woolworth",1913,4257.0,729.9,-266,-194],["Grand Central",1913,4368.3,933.2,-458,-380],["Saks Fifth Avenue",1924,4842.0,907.2,-392,-404],["Chrysler",1930,5464.2,649.3,-158,-236],["Empire State",1931,5677.8,532.8,-110,-92],["30 Rock",1933,5789.2,714.1,-308,-200],["United Nations",1952,6242.4,820.8,-278,-296],["Guggenheim",1959,6366.0,929.7,-392,-422],["MetLife",1963,6530.5,731.9,-212,-230],["Madison Square Garden",1968,6663.4,930.1,-416,-428],["One World Trade",2014,7275.1,428.3,-92,-92],["Hudson Yards",2019,7327.4,561.4,-104,-146],["One Vanderbilt",2020,7385.8,548.4,-104,-92],["JPMorganChase",2025,7424.5,525.4,-110,-92]],"called":[[1719,"Fraunces Tavern",1],[1766,"St. Paul’s Chapel",0],[1811,"City Hall",0],[1846,"Trinity Church",0],[1879,"St. Patrick’s Cathedral",0],[1884,"the Dakota",1],[1891,"Carnegie Hall",0],[1897,"Grant’s Tomb",1],[1902,"the Flatiron",0],[1904,"One Times Square",1],[1907,"the Plaza",1],[1913,"the Woolworth Building",1.2],[1913,"Grand Central",0],[1930,"the Chrysler Building",1.2],[1931,"the Empire State Building",0],[1933,"Rockefeller Center",1],[1952,"the UN headquarters",1],[1959,"the Guggenheim",0],[1963,"the MetLife Building",1],[1968,"Madison Square Garden",0],[2014,"One World Trade Center",0],[2019,"30 Hudson Yards",1.5],[2020,"One Vanderbilt",1],[2025,"the new JPMorganChase tower",1]],"own":{"1078965":"Fraunces Tavern","1001231":"St. Paul’s Chapel","1079147":"City Hall","1001028":"Trinity Church","1081150":"St. Patrick’s Cathedral","1028637":"the Dakota","1023449":"Carnegie Hall","1057391":"Grant’s Tomb","1016278":"the Flatiron","1022581":"One Times Square","1035253":"the Plaza","1034194":"the New York Public Library","1087167":"the Woolworth Building","1035381":"Grand Central","1081145":"Saks Fifth Avenue","1036156":"the Chrysler Building","1015862":"the Empire State Building","1076262":"Rockefeller Center","1083875":"the UN headquarters","1046946":"the Guggenheim","1085630":"the MetLife Building","1082908":"Madison Square Garden","1088469":"One World Trade Center","1088961":"30 Hudson Yards","1090825":"One Vanderbilt","1091010":"the new JPMorganChase tower"},"late":2631,"fine":1.2,"step":1078.3333333333335,"pieces":8,"extra":2.5,"tiny":"data:image/webp;base64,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","edge":[[[230,223,211,255],[230,223,211,255],[230,223,211,255],[230,223,211,255],[230,223,211,255],[228,223,211,255],[229,223,211,255],[229,223,211,255],[230,224,213,255],[230,225,213,255],[230,225,212,255],[230,224,210,255],[230,223,210,255],[230,223,210,255],[230,223,210,255],[229,221,210,255],[229,222,209,255],[230,223,210,255],[230,224,210,255],[229,223,210,255],[228,223,211,255],[228,223,211,255],[229,223,211,255],[230,223,211,255],[230,222,210,255],[229,222,208,255],[229,222,208,255],[229,222,207,255],[229,222,207,255],[229,222,208,255],[229,222,208,255],[229,222,208,255],[229,222,208,255],[229,221,209,255],[228,221,210,255],[227,220,209,255],[227,220,209,255],[228,220,209,255],[228,220,208,255],[226,220,206,255],[226,219,208,255],[225,218,207,255],[225,218,207,255],[223,215,204,255],[221,213,202,255],[219,212,201,255],[215,209,197,255],[210,207,194,255],[207,204,192,255],[203,201,190,255],[200,197,187,255],[199,196,186,255],[198,195,184,255],[198,195,184,255],[198,195,184,255],[198,195,184,255],[198,195,184,255],[198,195,184,255],[196,194,183,255],[196,194,183,255],[198,194,185,255],[197,193,185,255],[196,193,185,255],[195,192,184,255],[193,192,183,255],[193,192,183,255],[193,192,183,255],[192,192,183,255],[190,189,182,255],[189,188,182,255],[190,189,182,255],[192,191,182,255],[190,190,181,255],[188,187,178,255],[189,188,178,255],[189,188,179,255],[190,189,181,255],[190,189,181,255],[190,189,181,255],[190,189,181,255],[190,189,182,255],[188,189,182,255],[190,189,183,255],[190,189,182,255],[190,189,182,255],[190,189,181,255],[190,189,181,255],[190,189,181,255],[190,189,181,255],[190,189,181,255],[190,189,181,255],[190,189,181,255],[190,189,182,255],[190,189,182,255],[190,189,181,255],[190,189,181,255],[190,189,181,255],[190,189,181,255],[190,189,181,255],[190,189,181,255]],[[221,223,224,255],[221,223,224,255],[221,223,223,255],[221,223,224,255],[221,223,224,255],[221,223,224,255],[221,223,223,255],[221,223,222,255],[221,223,222,255],[222,224,225,255],[221,223,224,255],[221,223,224,255],[222,222,223,255],[222,222,223,255],[222,222,224,255],[221,223,224,255],[221,223,224,255],[221,223,223,255],[221,223,221,255],[221,223,223,255],[221,223,224,255],[221,222,224,255],[221,221,222,255],[220,222,221,255],[220,222,221,255],[220,222,221,255],[220,222,221,255],[220,222,223,255],[220,221,223,255],[219,221,222,255],[218,221,221,255],[218,221,220,255],[218,221,220,255],[218,221,220,255],[218,221,220,255],[217,220,220,255],[216,218,220,255],[216,218,220,255],[216,218,220,255],[215,217,219,255],[214,216,217,255],[212,214,213,255],[209,212,212,255],[207,209,210,255],[205,207,204,255],[201,204,202,255],[198,200,200,255],[193,197,198,255],[189,193,197,255],[188,191,197,255],[188,191,195,255],[187,191,194,255],[187,191,194,255],[187,191,194,255],[187,191,194,255],[185,189,192,255],[183,187,190,255],[183,187,190,255],[183,187,190,255],[182,186,189,255],[182,186,189,255],[181,185,188,255],[181,185,188,255],[181,185,188,255],[180,184,188,255],[178,182,186,255],[177,181,185,255],[177,181,185,255],[177,181,185,255],[176,182,185,255],[176,182,185,255],[177,182,186,255],[180,184,187,255],[181,185,188,255],[181,185,188,255],[181,186,189,255],[182,186,189,255],[182,186,189,255],[181,186,189,255],[181,186,189,255],[181,186,189,255],[180,187,190,255],[181,186,191,255],[182,187,190,255],[182,188,191,255],[182,188,190,255],[181,187,190,255],[181,187,189,255],[182,188,190,255],[181,187,189,255],[180,187,189,255],[180,187,189,255],[180,187,189,255],[180,187,189,255],[180,187,189,255],[180,187,189,255],[180,187,189,255],[181,187,189,255],[181,187,189,255],[180,187,189,255]]],"skies":[[230.0,223.0,211.0],[230.0,223.0,211.0],[230.0,223.0,211.0],[229.6,222.2,210.6],[229.0,221.0,210.0],[229.0,221.0,210.0],[229.0,221.0,210.0],[229.0,221.0,210.0],[229.5,222.0,210.5],[229.4,222.9,210.9],[227.0,222.0,210.0],[227.0,222.0,210.1],[227.0,222.0,210.0],[227.0,222.0,210.4],[227.0,222.0,211.9],[226.9,222.1,212.0],[226.9,222.1,212.1],[227.2,222.4,212.3],[227.9,223.1,213.0],[227.9,223.1,213.0],[227.5,222.5,212.5],[227.1,222.1,212.1],[226.6,222.1,212.5],[226.0,222.0,214.0],[226.0,222.0,214.0],[226.0,222.0,214.0],[226.0,222.0,214.0],[226.0,222.0,214.2],[226.0,222.0,215.5],[226.0,222.0,216.0],[225.9,222.4,216.5],[224.6,223.5,217.1],[224.0,222.2,217.6],[224.0,222.0,217.9],[224.0,222.1,217.8],[224.0,222.0,217.9],[224.0,222.0,218.0],[224.0,222.0,218.0],[224.0,222.0,218.0],[224.0,222.0,218.0],[224.0,222.0,218.0],[224.0,222.0,218.0],[224.0,222.0,218.0],[223.9,222.0,218.0],[222.3,222.8,218.0],[222.0,223.0,218.1],[222.0,223.0,219.8],[222.0,223.0,220.0],[222.0,223.0,220.0],[222.0,223.0,220.0],[222.0,223.0,220.0],[222.0,222.8,220.3],[222.0,222.0,222.0],[222.0,222.0,222.0],[222.0,222.0,222.0],[221.7,222.3,222.0],[220.9,223.0,222.0],[221.0,223.0,222.0],[221.0,223.0,222.0],[221.0,223.0,222.4],[221.0,223.0,224.0],[221.0,223.0,224.0],[221.0,223.0,223.9],[221.0,223.0,223.9],[221.0,223.0,223.9]],"seas":[[190.0,189.0,181.2],[189.7,189.3,182.5],[189.4,189.6,183.0],[189.1,189.9,183.0],[189.0,190.0,183.0],[189.0,190.0,183.0],[189.0,190.0,183.0],[189.0,190.0,183.0],[189.0,190.0,183.0],[189.0,190.0,183.0],[189.0,189.9,183.1],[189.0,189.2,184.6],[189.0,189.0,184.9],[189.0,189.0,185.0],[189.0,189.0,185.0],[189.0,189.0,185.0],[189.0,189.0,185.0],[187.9,188.5,184.0],[186.8,188.2,183.0],[186.8,188.2,183.0],[187.8,189.0,184.4],[188.2,189.4,186.0],[187.2,189.9,186.8],[187.0,190.0,187.0],[186.9,189.9,186.8],[186.0,189.0,185.1],[186.0,189.0,185.0],[186.0,189.0,185.0],[186.0,189.0,185.0],[186.0,189.0,185.0],[186.0,189.0,185.0],[186.0,189.0,185.0],[186.0,188.5,186.0],[186.0,188.0,187.0],[186.0,188.0,187.0],[186.0,188.0,187.0],[186.0,188.0,187.0],[186.0,188.0,187.0],[185.9,188.0,187.0],[185.8,188.0,186.9],[184.4,187.4,186.1],[183.7,187.7,186.0],[183.2,188.1,186.4],[184.0,189.0,188.4],[183.8,188.8,188.6],[183.0,188.0,188.0],[183.0,188.0,188.0],[183.0,188.0,188.0],[183.0,188.0,188.0],[183.0,188.0,188.0],[183.0,188.0,188.0],[183.0,188.0,188.0],[183.0,188.0,188.0],[183.0,187.7,188.6],[183.0,187.0,189.9],[183.0,187.0,190.0],[183.0,187.0,190.0],[183.0,187.0,190.0],[183.0,187.0,190.0],[183.0,187.0,190.0],[182.9,187.1,190.0],[182.8,187.2,190.0],[181.8,186.5,189.2],[181.2,186.4,189.0],[180.2,186.9,189.0]]};
+const $ = id => document.getElementById(id), FILM = location.hash.startsWith("#film"), INK = "32,40,43", FIRST = 1719, LAST = 2026;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, soft = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+const land = t => 1 - (1 - t) ** 3;
+const ink = $("ink"), g = ink.getContext("2d"), reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---------- where a year lies in the picture, and what year lies at a place
+const X = y => { const n = F.at.length - 1, i = clamp(y - FIRST, 0, n), k = Math.min(n - 1, Math.floor(i)); return mix(F.at[k], F.at[k + 1], i - k) + (y < FIRST ? (y - FIRST) * 8 : y > LAST ? (y - LAST) * 8 : 0); };
+const yearAt = x => { let a = FIRST - 40, b = LAST + 40; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (X(m) < x) a = m; else b = m; } return (a + b) / 2; };
+const colorAt = (row, x) => { const i = clamp((x + F.more) / (7560 + 2 * F.more), 0, 1) * (row.length - 1), k = Math.min(row.length - 2, Math.floor(i)); return row[k].map((v, c) => mix(v, row[k + 1][c], i - k).toFixed(1)).join(","); };
+
+// ---------- sizes
+let W, H, U, V, DPR, C, shoreY, baseY, SCALE, PER, column, SIDE = 34;
+const cam = { x: 0, s: .37, year: 2026, per: 7 }, speed = { x: 0, s: 0, year: 0, per: 0 };      // what stands in the middle: the place in the city, its scale, the year of the dial, points a year. And how fast each of them changes
+const fit = (x, s = SCALE) => (C - Math.round((C - x * s) * DPR) / DPR) / s;      // the nearest place at which the picture lies exactly on the points of the screen: sharp at rest
+let closing = 0;
+function layout() {
+  const w = innerWidth, h = innerHeight;
+  if (w === W && (h === H || h < H && (mode === "type" || closing))) return;      // nothing changed, or the keyboard is open or just going away: it makes the window lower in some browsers, and the picture stays as it is
+  W = w; H = h; U = clamp(Math.min(H / 749, W / 372), .6, 1.4); V = clamp(U, .87, 1.15); DPR = Math.min(devicePixelRatio || 1, 3); C = W / 2; SIDE = W < 340 ? 20 : 34; column = Math.min(W - 2 * SIDE, 420);
+  shoreY = H * .641; baseY = shoreY + 128 * U; const k = .37 * U / SCALE || 1; SCALE = .37 * U; PER = 7 * V; cam.s *= k; if (house && (mode === "house" || mode === "go")) later(0, answer); else if (still()) { cam.per = PER; cam.x = fit(cam.x); }
+  const type = $("em").getBoundingClientRect().height / 100 || 1, set = (k, v) => document.documentElement.style.setProperty(k, v);      // browsers inside apps enlarge the words by the phone's own setting, and only the words: here they keep the size they are placed for
+  set("--u", U / type); set("--v", V / type); set("--z", 1 / type); set("--side", SIDE + "px");
+  ink.width = W * DPR; ink.height = H * DPR; $("air").width = Math.ceil(W / 8); $("air").height = Math.ceil(H / 8);
+  $("ask").style.top = 48 * U + "px"; $("about").style.top = Math.min(160 * U, 233 * U - 65.25 * V) + "px"; $("label").style.top = 28 * U + "px"; $("number").style.top = 59 * U + "px"; $("span").style.top = 58 * U + "px"; $("said").style.top = 180 * U + "px";
+  $("slot").style.width = $("field").style.width = $("list").style.width = $("icons").style.width = column + "px";
+  for (const n of ["slot", "field", "list"]) $(n).style.marginLeft = -column / 2 + "px";
+  $("icons").style.width = column + 24 + "px"; $("icons").style.marginLeft = -column / 2 - 12 + "px"; $("icons").style.top = Math.max(H - 87 * V, baseY + 26) + "px"; $("upright").style.display = H < 420 && W > H && mode !== "type" ? "grid" : "none"; $("leave").style.left = C + column / 2 - 46 + "px";
+  sized(); flags(); wake();
+}
+const high = { map: 0, sheet: 0 };
+function sized() {                                                         // the map gets what the words leave, and no word is ever cut off
+  const words = $("sheet").lastElementChild.offsetHeight - $("map").offsetHeight + 54, rest = Math.max(H < 640 ? 262 : 292, words); high.map = Math.round(Math.max(60, Math.min(clamp(H - 243 * U - rest, 84, 216), H - 24 - rest)));
+  high.sheet = Math.min(H - 24, rest + high.map); $("sheet").style.height = high.sheet + "px"; $("map").style.height = high.map + "px";
+}
+
+// ---------- the city
+const tiles = [], TOTAL = 7560 + 2 * F.more, HIGH = F.down - F.up, sheets = [];
+const lay = (e, x, y, w, h, own, high) => { e.style.width = own + "px"; e.style.height = high + "px"; $("city").append(e); const one = { e, x, y, w, h, kx: w / own, ky: h / high, seen: true }; sheets.push(one); return one; };   // own by high: its size before it is scaled
+{ // the finest grain, one step of brightness: without it calm air shows the steps of its colors as bands
+  const c = document.createElement("canvas"), n = 192, m = c.getContext("2d"); c.width = c.height = n; const d = m.createImageData(n, n); let r = 7;
+  for (let i = 0; i < n * n; i++) { r = r * 48271 % 2147483647; const v = r / 2147483647, light = v > .5; d.data.set(light ? [255, 255, 255, 4 + 16 * (v - .5) * 2] : [0, 0, 0, 1 + (v > .25)], i * 4); }
+  m.putImageData(d, 0, 0); $("grain").style.backgroundImage = `url(${c.toDataURL()})`;
+}
+function pictures() {
+  const picture = () => { const i = new Image(); i.alt = ""; i.decoding = "async"; return i; }, tiny = picture();
+  const ends = [-F.more - 5000, 7560 + F.more - 2].map(x => { const c = document.createElement("canvas"); c.width = 2; c.height = 100; return lay(c, x, F.up, 5002, HIGH, 200, 400); });
+  ends.forEach((o, i) => { const c = o.e.getContext("2d"), d = c.createImageData(2, 100); F.edge[i].forEach((v, y) => { d.data.set(v, y * 8); d.data.set(v, y * 8 + 4); }); c.putImageData(d, 0, 0); });
+  tiny.src = F.tiny; lay(tiny, -F.more, F.up, TOTAL, HIGH, TOTAL / 14, HIGH / 14);
+  for (let k = 0; k < F.pieces; k++) { const i = picture(), w = F.step + F.extra * (k < F.pieces - 1); i.style.opacity = 0; tiles.push(Object.assign(lay(i, k * F.step - F.more, F.up, w, HIGH, w * F.fine / 3, HIGH * F.fine / 3), { i, k, o: 0 })); }
+  const order = [...tiles].sort((a, b) => Math.abs(a.x + F.step / 2 - X(2014)) - Math.abs(b.x + F.step / 2 - X(2014)));
+  const load = t => new Promise(done => { t.i.onload = () => t.i.decode().catch(() => 0).then(() => { t.ready = true; wake(); done(); }); t.i.onerror = () => { if (t.again) return done(); t.again = true; setTimeout(() => { t.i.src = `city/${t.k}.webp?again`; }, 1500); }; t.i.src = `city/${t.k}.webp`; });
+  tiles.all = Promise.all(order.slice(0, 2).map(load)).then(() => Promise.all(order.slice(2).map(load)));
+}
+const shade = (c, row, x, s, w) => { const v = c.createLinearGradient(0, 0, w, 0); for (let i = 0; i <= 6; i++) v.addColorStop(i / 6, `rgb(${colorAt(row, x + (i / 6 - .5) * w * s)})`); return v; };   // s: units a pixel
+function air(x, s) { const c = $("air").getContext("2d"), w = $("air").width, h = $("air").height, k = W / w, y = Math.round(h * shoreY / H); c.fillStyle = shade(c, F.skies, x, k / s, w); c.fillRect(0, 0, w, y); c.fillStyle = shade(c, F.seas, x, k / s, w); c.fillRect(0, y, w, h); }
+
+// ---------- the known buildings and their names
+const marks = F.names.map(([name, year, x, y, ...rise]) => { const e = document.createElement("div"); e.className = "flag"; e.innerHTML = `<i></i><span>${name}<br><b>${year}</b></span>`; $("flags").append(e); return { name, year, x, y, rise, e }; });
+const cross = (a, b) => a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3], TALL = 33;
+let board = "";                                                             // "run": every name has its place and goes with the city, the nearer one wins. "rest": two names at most, placed for exactly this view
+function spotFor(m, side, top) { const x = m.x * SCALE, tip = (m.y - F.shore) * SCALE; return { side, top, box: side > 0 ? [x + 3, x + m.w + 9, top - 4, top + TALL + 4] : [x - m.w - 9, x - 3, top - 4, top + TALL + 4], pole: [x - 5, x + 5, top, tip] }; }
+const clash = (a, b) => cross(a.box, b.box) || cross(a.box, b.pole) || cross(a.pole, b.box);
+const covers = (p, m) => marks.some(o => o !== m && cross(p.box, [o.x * SCALE - 4, o.x * SCALE + 4, (o.y - F.shore) * SCALE - 4, (o.y - F.shore) * SCALE + 40]));
+const places = (m, roof) => { const tip = (m.y - F.shore) * SCALE, all = []; for (const side of [1, -1]) { const free = tip + m.rise[side > 0 ? 1 : 0] * SCALE; let top = Math.min(tip - 35, free); if (top <= roof && roof < Math.min(tip - 25, free)) top = roof + .5; for (; top > roof; top -= 6) all.push({ ...spotFor(m, side, top), cost: tip - top + (side < 0 ? 4 : 0) }); } return all.filter(p => !covers(p, m)).sort((a, b) => a.cost - b.cost); };
+function flags() {
+  face(g, "13px Text"); const roof = 236 * U - shoreY; for (const m of marks) m.w = g.measureText(m.name).width;
+  const all = marks.map(m => { const p = places(m, roof); return p.length ? p : [{ ...spotFor(m, 1, Math.max(roof, (m.y - F.shore) * SCALE - 35)), cost: 0 }]; }), pick = all.map(() => 0);
+  for (let round = 0; round < 8; round++) all.forEach((p, i) => { let best = 1e9; p.forEach((q, k) => { const c = q.cost + all.reduce((s, r, j) => s + (j !== i && clash(q, r[pick[j]]) ? 160 : 0), 0); if (c < best) { best = c; pick[i] = k; } }); });
+  marks.forEach((m, i) => { m.run = all[i][pick[i]]; }); marks.forEach(m => { m.foes = marks.filter(o => o !== m && clash(m.run, o.run)); });
+  hang(board || "run");
+}
+function hang(how) {
+  board = how; for (const m of marks) { m.now = how === "run" ? m.run : null; }
+  if (how === "rest") {
+    const x = cam.x, left = (x - C / SCALE) * SCALE, own = house && mode === "house" && house.x !== undefined, placed = [], line = own ? { box: [C - 9 + left, C + 9 + left, 240 * U - shoreY, (house.y - F.shore) * SCALE + 9], pole: [0, 0, 0, 0] } : null;
+    const near = m => (own && house.said?.includes(m.year) ? -500 : 0) + Math.abs(m.x - x) * SCALE;
+    for (const m of [...marks].sort((a, b) => near(a) - near(b))) {
+      const at = m.x * SCALE - left; if (at < 16 || at > W - 16 || placed.length >= (own ? 2 : 1) || mode === "start" && Math.abs(at - C) > 20 || own && Math.abs(m.x - house.x) < 1) continue;
+      m.now = places(m, 236 * U - shoreY).find(p => p.box[0] - left > 10 && p.box[1] - left < W - 10 && !placed.some(q => clash(p, q)) && !(line && clash(p, line))) || null; if (m.now) placed.push(m.now);
+    }
+  }
+  const thin = Math.max(1, Math.round(.667 * DPR)) / DPR;
+  for (const m of marks) if (m.now) { const [i, s] = m.e.children, high = (m.y - F.shore) * SCALE - m.now.top - 6; i.style.cssText = `left:${-thin / 2}px;top:2px;width:${thin}px;height:${high}px`; s.style.cssText = m.now.side > 0 ? "left:6px;top:0" : "right:6px;top:0;text-align:right"; }
+}
+
+// ---------- what is to be seen, and how it comes and goes
+let mode = "start", before = "start", house = null, clock = 0, rise = true;
+const on = { ask: 1, about: 1, answer: 0, label: 0, number: 0, span: 0, said: 0, slot: 1, icons: 0, list: 0, flags: 1, dial: 1, needle: 1, plumb: 0, band: 0, dim: 0, sheet: 0, picture: 0, mine: 0, up: 0 }, now = { ...on, ask: 0, about: 0, slot: 0, dial: 0, needle: 0, flags: 0 };
+const slow = { up: 430, sheet: 520, band: 760, plumb: 460, flags: 380, dim: 360, picture: 520 }, away = { number: 170, said: 170, label: 170, span: 170, ask: 140, about: 140, list: 170, slot: 170, icons: 200 };      // milliseconds; what leaves goes faster than what comes
+let plan = [], tight = 1, drop = 1, crisp = 1, calm = 1; const BEND = 1.3, rate = {}, aims = {}, ways = {}; for (const k in on) rate[k] = 0;
+const want = o => { Object.assign(on, o); wake(); };
+const later = (ms, f) => { plan.push({ at: clock + ms, f }); wake(); };
+const still = () => !drive && !pull;
+
+// ---------- how everything moves: nothing starts, stops or turns round at once
+const spring = (o, v, k, to, ms, soft) => { const w = 1 / soft, a = o[k] - to, b = v[k] + w * a, e = Math.exp(-w * ms); o[k] = to + (a + b * ms) * e; v[k] = (b - w * (a + b * ms)) * e; };      // to a goal that may move itself: keeps its speed and never swings
+const course = (a, b, v, ms) => { const d = b - a, w = v * ms; return t => a + t * (w + t * t * (10 * d - 6 * w + t * (8 * w - 15 * d + t * (6 * d - 3 * w)))); };      // from a to b with the least jerk: begins with the speed v, ends at rest
+const sail = course(0, 1, 0, 1), drift = course(0, 0, 1, 1), part = (e, r) => Math.abs(r - 1) < 1e-4 ? e : (r ** -e - 1) / (1 / r - 1);      // part: how far a place has come while the scale changes by r, as if one point stood still
+let drive = null;                                                          // what moves by itself just now
+const home = ms => { spring(cam, speed, "s", SCALE, ms, 150); spring(cam, speed, "per", PER, ms, 150); };
+function together(y0, y1) {                                                // the way from year to year on which dial and city show the same time. One year holds 1,500 buildings, another none, so each year shares its houses with those around it, the more the longer the way is; and where the houses stand close, the dial goes slower and the city faster
+  const wide = 8 + Math.abs(y1 - y0) / 10, a0 = Math.floor(Math.min(y0, y1)) - 1, share = Array.from({ length: Math.ceil(3 * wide) }, (_, d) => Math.exp(-d * d / 2 / wide / wide)), at = y => F.at[clamp(y - FIRST, 0, F.at.length - 1)];
+  const all = Array.from({ length: Math.ceil(Math.abs(y1 - y0)) + 5 }, (_, i) => { let sum = at(a0 + i), all = 1; for (let d = 1; d < share.length; d++) { sum += share[d] * (at(a0 + i - d) + at(a0 + i + d)); all += 2 * share[d]; } return sum / all; });
+  const lean = y => { const i = clamp(Math.floor(y - a0), 1, all.length - 3), t = y - a0 - i, a = all[i], b = all[i + 1], p = (b - all[i - 1]) / 2, q = (all[i + 2] - a) / 2; return a + t * (p + t * (3 * (b - a) - 2 * p - q + t * (2 * (a - b) + p + q))); };      // the place of the city, without the steps
+  const n = 400, way = [0]; let was = lean(y0); for (let i = 1; i <= n; i++) { const now = lean(mix(y0, y1, i / n)); way.push(way[i - 1] + Math.abs(y1 - y0) / n * PER + Math.abs(now - was) * SCALE); was = now; }
+  return { lean, years: e => { const w = e * way[n]; if (!(way[n] > 1e-6)) return e; let a = 0, b = n; while (b - a > 1) { const m = (a + b) >> 1; if (way[m] <= w) a = m; else b = m; } return (a + (w - way[a]) / (way[b] - way[a])) / n; } };      // how many of the years are behind us when so much of the way is
+}
+function travel(to, ms, end, near, opening) {                                    // the way to a year: city and dial leave together, run together and arrive together
+  to = { ...cam, ...to }; to.x = fit(to.x, to.s); if (reduced) ms = 1;
+  const from = { ...cam }, v = { ...speed }, rs = to.s / from.s, rp = to.per / from.per, begun = clock, bend = opening ? 1 : 1.25, { lean, years } = together(from.year, to.year), x0 = from.x - lean(from.year), x1 = to.x - lean(to.year);
+  drive = { end, wide: Math.abs(to.year - from.year) > 1.5, step() {
+    const t = Math.min(1, (clock - begun) / ms), u = 1 - (1 - t) ** bend, e = opening ? 1 - (1 - t) ** 4 : sail(u), o = drift(u) * ms / bend, there = t === 1 || t > .5 && Math.abs(to.x - cam.x) * cam.s + Math.abs(to.year - cam.year) * cam.per < .15 && Math.abs(cam.s / to.s - 1) + Math.abs(cam.per / to.per - 1) < 2e-4;
+    if (near && (there || e > near[0])) { const f = near[1]; near = null; f(); }
+    if (there) { Object.assign(cam, to); return true; }
+    const w = part(e, rs), year = mix(from.year, to.year, years(w)); cam.s = from.s * rs ** e; cam.per = from.per * rp ** e; cam.x = lean(year) + mix(x0, x1, w) + v.x * o; cam.year = year + v.year * o;
+  } }; wake();
+}
+function rest(year, soft = 95, end = settled) {                            // to a year that is near
+  const x = fit(X(year)); drive = { end, year, wide: Math.abs(year - cam.year) > 1.5, step(ms) {
+    spring(cam, speed, "year", year, ms, soft); spring(cam, speed, "x", x, ms, soft); home(ms);
+    if (Math.abs(cam.year - year) * PER + Math.abs(cam.x - x) * SCALE < .05 && Math.abs(speed.year) * PER + Math.abs(speed.x) * SCALE < .0008 && Math.abs(cam.s / SCALE - 1) < 1e-4) { Object.assign(cam, { x, year, s: SCALE, per: PER }); return true; }
+  } }; wake();
+}
+const SOFT = 130;                                                          // milliseconds by which the city hangs behind the dial under a finger, or the dial behind the city
+const GLIDE = 600;                                                         // a flick runs as far as its speed would carry it in this many milliseconds
+function flick(v, dial, since) {                                           // v: the speed of the finger, points a millisecond. It goes on without a break and comes to rest on a year, once
+  const year = clamp(Math.round(dial ? cam.year - v * GLIDE / cam.per : yearAt(cam.x - v * GLIDE / cam.s)), FIRST, LAST), x = fit(X(year)), way = dial ? (year - cam.year) * cam.per : (x - cam.x) * cam.s, ms = 2.5 * Math.abs(way / v);
+  const out = cam.year < FIRST || cam.year > LAST || cam.x < X(FIRST) || cam.x > X(LAST); if (Math.abs(v) > .06 && !out) speed[dial ? "year" : "x"] = -v / (dial ? cam.per : cam.s);
+  if (reduced || !(Math.abs(v) > .06) || way * v > 0 || ms < 380 || out) return rest(year, out ? 140 : 105);
+  const one = (k, b) => { const w = speed[k] * ms / (b - cam[k] || 1e-9), long = w > 2.5 ? ms * 2.5 / w : ms, c = course(cam[k], b, speed[k], long); return () => { const was = cam[k], t = clamp((clock - since) / long, 0, 1); cam[k] = t === 1 ? b : c(t); }; }, dials = one("year", year), city = one("x", x);
+  drive = { end: settled, wide: true, step(d) { dials(); city(); home(d); if (clock - since >= ms) { Object.assign(cam, { s: SCALE, per: PER }); return true; } } }; wake();
+}
+function show(m) {
+  if (m !== "type") before = m;
+  if (mode === "type" && m !== "type" && innerHeight < H) { clearTimeout(closing); closing = setTimeout(() => { closing = 0; layout(); }, 900); }
+  mode = m; const has = !!house, open = m === "start" || m === "turn" && !has;
+  want({ ask: +(m === "start"), about: +(m === "start"), number: +(m === "turn" || m === "go" || m === "house"), label: 0, said: 0, span: 0, plumb: 0, band: 0, mine: +(m === "turn" && has), slot: +(open || m === "type"), icons: +(has && (m === "turn")), list: +(m === "type"), dim: +(m === "type"), up: +(m === "type"), flags: +(m === "turn" && board === "run"), dial: +(m !== "type"), needle: +(m !== "type"), sheet: 0 });
+  $("field").disabled = m !== "type"; if (m !== "type") $("field").blur();
+}
+
+// ---------- words
+const COUNT = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+function compare(y, about) {
+  let best = null, cost = 1e9;
+  for (const [year, name, far] of F.called) { const c = Math.abs(y - year) + far - (y === year ? 1.6 : 0); if (c < cost) { cost = c; best = [year, name]; } }
+  house.said = String(best[0]); const n = best[0] - y, much = Math.abs(n), word = COUNT[much] || much;
+  if (!n) return `${about ? "About as" : "As"} old as<br>${best[1]}.`;
+  return `${about ? "About " + String(word).toLowerCase() : word} year${much > 1 ? "s" : ""} ${n > 0 ? "older" : "younger"} than<br>${best[1]}.`;
+}
+const SPANS = ["It was here before<br>the Flatiron.", "It was here before<br>Rockefeller Center.", "Younger than the Empire State,<br>older than the UN headquarters.", "It was here before<br>the MetLife Building.", "Younger than<br>the Guggenheim.", "Younger than<br>Madison Square Garden.", "It was here before<br>One World Trade Center.", `Only ${Math.round(100 * F.late / F.total)}% of these buildings<br>are this new.`];
+const upBy = y => { const p = F.part[clamp(y, FIRST, LAST) - FIRST]; return y <= FIRST ? "the first of these buildings<br>was here." : p < .01 ? "less than 1% of these buildings<br>were already here." : p >= 1 ? "all of these buildings<br>were here." : `${p > .99 ? "more than 99" : Math.round(p * 100)}% of these buildings<br>were already here.`; };
+const FROM = [FIRST, ...F.edges], TILL = [...F.edges.map(e => e - 1), LAST];
+function why(h) {
+  const file = h.old ? `The city’s file says ${h.old}` : "The city has no year for it", other = h.old && bandOf(h.old) !== h.value;
+  return { h: "The year comes from the city’s landmark records, where historians looked it up.", a: "The year comes from the city’s landmark records. The historians call it a close guess.", p: "The year comes from the city’s building permits.", n: "The year comes from the city’s building file.",
+    H: `${file}. The span is what the landmark records confirm.`, L: other ? `${file}, but that’s an estimate. The housing department lists it as a type of building that went up ${h.value ? "between 1901 and 1929" : "until 1901"}.` : `${file}, but old years are often rounded. The housing department’s records confirm the span.`,
+    E: other ? `${file}, but that’s an estimate. Buildings like it with a known year say otherwise, and in our test that was right for 91 of 100.` : `${file}. We worked the span out from buildings like it with a known year. In our test that was right for 91 of 100.`,
+    F: `${file}, but old years are often rounded. Buildings like it confirm the span.`, T: other ? `${file}, but a list of the city’s towers has it in this span.` : `${file}. A list of the city’s towers confirms the span.`, C: `${file}. Years before 2002 are often rounded, so we only promise the span.`, o: h.value ? `${file}. Its years before 2002 are often rounded, so take the decade as an estimate.` : `${file}. For old buildings that is often a stand-in, and most of them are older.`, "?": "The city’s building file has no year for this one." }[h.how];
+}
+const bandOf = y => F.edges.filter(e => y >= e).length;
+
+// ---------- the address and its building
+const FEW = new Set(["OF", "THE", "AND"]), KEEP = new Set(["FDR", "JFK", "NYU", "II", "III"]), WAYS = /^(STREET|AVENUE|ROAD|PLACE|DRIVE|COURT|LANE|TERRACE|LOOP|WALK|PATH)$/;
+const nice = name => name.split(/\s+/).map((w, i, all) => /^\d+$/.test(w) && i && WAYS.test(all[i + 1] || "") ? w + (["th", "st", "nd", "rd"][(w % 100 > 10 && w % 100 < 14) || w % 10 > 3 ? 0 : w % 10]) : KEEP.has(w) || /\d/.test(w) ? w : FEW.has(w) && i > 1 ? w.toLowerCase() : w.replace(/[A-Z]+/g, (p, at) => at && w[at - 1] === "’" || at && w[at - 1] === "'" ? p.toLowerCase() : p[0] + p.slice(1).toLowerCase()).replace(/^Mc([a-z])/, (_, c) => "Mc" + c.toUpperCase())).join(" ");
+let asking = 0;
+async function ask(url, stop, again = true) {                              // a phone has bad moments: after a failure, or eight seconds without an answer, it asks once more
+  const own = new AbortController(), off = () => own.abort(), late = setTimeout(off, 8000); stop?.addEventListener("abort", off); asking++;
+  try { const r = await fetch(url, { signal: own.signal }); if (!r.ok) throw Error(r.status); return await r.json(); }
+  catch (e) { if (stop?.aborted) throw new DOMException("", "AbortError"); if (!again) throw Error("no answer"); await new Promise(done => setTimeout(done, 500)); return await ask(url, stop, false); }
+  finally { asking--; clearTimeout(late); stop?.removeEventListener("abort", off); }
+}
+const CITY = "https://data.cityofnewyork.us/resource/5zhs-2jue.json?", files = {};
+const file = key => files[key] ??= F.files.includes(key) ? ask(`data/${key}.json`).catch(() => { delete files[key]; return {}; }) : Promise.resolve({});
+const query = o => CITY + Object.entries(o).map(([k, v]) => `$${k}=${encodeURIComponent(v)}`).join("&");
+async function known(bin) { const r = (await file(bin.slice(0, 4)))[bin.slice(4)]; return r && { bin, x: r[0], y: r[1], how: r[2], value: r[3], old: r[4] }; }
+const outside = (bin, year) => { const old = +year || 0; return { bin, old, ...(old >= 2002 ? { how: "n", value: old } : old >= 1899 && old <= 1901 ? { how: "o", value: 0 } : old ? { how: "o", value: Math.floor(old / 10) * 10 } : { how: "?" }) }; };
+async function find(p) {
+  let h = await known(p.bin); if (h) return h;
+  const select = "bin,construction_year,feature_code,shape_area";
+  let all = await ask(query({ select, where: `bin='${p.bin}'`, limit: 3 }));
+  if (!all.length && p.bbl) all = (await ask(query({ select, where: `mappluto_bbl='${p.bbl}' or base_bbl='${p.bbl}'`, limit: 50 }))).filter(b => b.feature_code !== "5110").sort((a, b) => b.shape_area - a.shape_area);
+  if (!all.length) return { bin: p.bin, how: "?", old: 0 };
+  return await known(all[0].bin) || outside(all[0].bin, all[0].construction_year);
+}
+const HINT = "<p>A number and a street are enough, <br>like 350 5th Ave.</p>";
+let stop, typed = "", offers = [], timer;
+function suggestions(r) {
+  const seen = new Set(), all = [];
+  for (const f of r.features) {
+    const p = f.properties, pad = p.addendum?.pad; if (!pad?.bin || !/^\d/.test(p.name) || /GARAGE|REAR|AIR RIGHTS/.test(p.name) || seen.has(p.name + p.borough)) continue;
+    seen.add(p.name + p.borough); all.push({ bin: pad.bin, bbl: pad.bbl, name: nice(p.name), where: [p.neighbourhood, p.borough].filter((v, i, a) => v && a.indexOf(v) === i).join(", "), lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] });
+  }
+  return all;
+}
+async function search(text) {
+  typed = text; stop?.abort(); if (!/^\S+\s+\S/.test(text.trim()) && text.trim().length < 7) { offers = []; $("list").innerHTML = HINT; fits(); return; }
+  stop = new AbortController();
+  try {
+    offers = suggestions(await ask(`https://geosearch.planninglabs.nyc/v2/autocomplete?size=16&text=${encodeURIComponent(text)}`, stop.signal)).slice(0, 5);
+    if (!offers.length) { later(800, () => { if (typed === text && !offers.length) $("list").innerHTML = "<p>No address found. Try a number and<br>a street, like 350 5th Ave.</p>"; }); return wake(); }      // half a word finds nothing: wait for the rest of it
+    $("list").innerHTML = "";
+    for (const o of offers) { const b = document.createElement("button"); b.setAttribute("role", "option"); b.textContent = o.name; const s = document.createElement("small"); s.textContent = o.where; b.append(s); b.onclick = () => choose(o); $("list").append(b); }
+    fits();
+  } catch (e) { if (e.name !== "AbortError") $("list").innerHTML = "<p>The city’s address search isn’t answering. Please try again in a minute.</p>"; }
+  wake();
+}
+async function choose(p) {
+  $("field").blur(); rise = false; show("go"); want({ number: 0 }); house = null; later(900, () => { if (mode === "go" && !house) { $("label").textContent = "Looking it up"; want({ label: 1 }); } });
+  let h; try { h = { ...p, ...await find(p) }; } catch { h = { ...p, how: "!", old: 0 }; }
+  house = h; around = null; answer();
+}
+
+// ---------- the answer: the dial and the city turn to its year
+function answer() {
+  const h = house, exact = "hapn".includes(h.how); show("go"); drop = 0; h.span = null;
+  if (h.how === "?" || h.how === "!") { want({ number: 0 }); rest(clamp(Math.round(cam.year), FIRST, LAST), 95, null); $("said").innerHTML = h.how === "?" ? "The city has no year<br>for this building." : "<small>The city’s building file isn’t answering.<br>Please try again in a minute.</small>"; later(250, () => { mode = "house"; before = "house"; want({ said: 1, icons: 1 }); }); return; }
+  let to;
+  if (exact) { to = { year: h.value, x: h.x === undefined ? X(h.value) : h.x, s: h.x === undefined ? SCALE : Math.min(SCALE, (shoreY - 272 * U) / (F.shore - h.y)), per: PER }; $("label").textContent = h.how === "a" ? "Your building, around" : "Your building"; $("said").innerHTML = h.bin in OWN ? `That’s ${OWN[h.bin]}.`.replace("the new ", "the new<br>") : compare(h.value, h.how === "a"); }
+  else {
+    const decade = h.how === "o" && h.value > 0, b = h.value, y1 = decade ? b : FROM[b], y2 = decade ? b + 9 : TILL[b], u1 = decade ? X(y1 - .5) : F.begin[b], u2 = decade ? X(y2 + .5) : F.begin[b + 1], open = !decade && (b === 0 || b === 7);
+    $("said").innerHTML = h.how === "o" ? "by the city’s own estimate." : SPANS[b];
+    if (open) {
+      const s = b ? .3 * U : .2 * U, at = b ? X(2010) : u2; h.span = b ? [2010, null, u1, null] : [null, 1901, null, u2];
+      to = { year: (b ? 2010 : 1901) + (b ? 60 : -60) / PER, x: at + (b ? 60 : -60) / s, s, per: PER };
+      h.number = b ? 2009 : 1902; $("label").textContent = `Your building went up ${b ? "after" : "before"}`;
+    } else {
+      const s = clamp(column / (u2 - u1), .1, .46 * U), wide = (u2 - u1) * s, year = (y1 + y2) / 2; h.span = [y1, y2, u1, u2]; to = { year, x: (u1 + u2) / 2, s, per: wide / (y2 - y1) };
+      if (decade) { h.number = b; $("label").textContent = "Your building went up in the"; } else { h.number = null; $("label").textContent = "Your building went up between"; $("span").innerHTML = `${y1}<small>and</small>${y2}`; }
+    }
+  }
+  const far = Math.max(Math.abs(to.x - cam.x) * SCALE, Math.abs(to.year - cam.year) * PER), ms = far < 3 && Math.abs(to.s / cam.s - 1) < .02 ? 120 : 900 + 900 * Math.min(1, far / 300) + 1600 * Math.min(1, far / 1900);
+  travel(to, ms, () => { if (mode === "go") mode = before = "house"; }, [h.span ? .9 : .9985, arrive]);
+}
+function arrive() {
+  const h = house; want(h.span ? { label: 1, band: 1, needle: 0, number: +(h.number !== null), span: +(h.number === null) } : { label: 1, plumb: +(h.x !== undefined) });
+  const here = () => house === h && (mode === "go" || mode === "house"); later(260, () => here() && want({ said: 1 })); later(520, () => here() && want({ icons: 1 })); later(700, () => { if (house === h && !around) neighbors(); }); aloud();
+  later(1500, () => { if (house === h && mode === "house" && still() && !"?!".includes(h.how)) h.story = compose(); });      // ready before it is asked for: a phone opens its share menu only right after the tap
+}
+const OWN = F.own, aloud = () => { const t = e => $(e).innerHTML.replace(/<[^>]+>/g, " "); $("aloud").textContent = `${t("label")} ${house?.span && house.number === null ? t("span") : house?.number || clamp(Math.round(cam.year), FIRST, LAST)}. ${t("said")}`; };
+
+// ---------- turning with a finger, the wheel or the keys
+let pull = null, beat = 1000 / 60, stirred = 0; const tick = () => FILM ? clock + beat : then ? clock + clamp(performance.now() - then, 0, 48) : clock;      // the time of a touch, on the clock of the pictures
+const turning = () => { if (mode !== "turn") { show("turn"); $("label").textContent = "By"; shown = ""; } if (!on.said) want({ said: 1, label: 1 }); };
+const give = d => Math.sign(d) * W * (1 - 1 / (Math.abs(d) * .55 / W + 1)), within = (v, a, b, k) => v < a ? a + give((v - a) * k) / k : v > b ? b + give((v - b) * k) / k : v;      // beyond the ends it gives way, less and less
+const taut = (v, a, b, k) => { const d = (v < a ? v - a : v > b ? v - b : 0) * k, e = Math.min(.98, Math.abs(d) / W); return d ? (v < a ? a : b) + Math.sign(d) * (1 / (1 - e) - 1) * W / .55 / k : v; };      // the same the other way round: how far the finger has pushed
+const pace = p => { const [t, x] = p.trail.at(-1), [t0, x0] = p.trail.find(q => t - q[0] <= 70); return tick() - t > 60 ? 0 : t - t0 >= 7 ? (x - x0) / (t - t0) : t - p.begun < 200 ? clamp((x - p.first[+(p.kind === "lift")]) / Math.max(16, t - p.begun), -3, 3) : 0; };      // the speed of a finger when it leaves; none if it had come to a stop before. A busy phone says only once where a quick finger is: then the whole way counts
+const travelled = () => high.sheet + 30;                                  // how far the sheet goes, in points
+function hold(p) {                                                         // a finger stops what turns, softly. The city is not where the dial is in the middle of a flick: it runs out to that place without speeding up
+  p.slip = p.dial ? speed.year : speed.x; p.raw = p.dial ? taut(cam.year, FIRST, LAST, cam.per) : taut(cam.x, X(FIRST), X(LAST), cam.s); p.has = true; drive = null;
+  const gap = p.dial ? X(cam.year) - cam.x : yearAt(cam.x) - cam.year, v = p.dial ? speed.x : speed.year; p.soft = gap * v > 0 ? clamp(gap / v / 2, SOFT, 600) : SOFT;
+}
+const late = p => { const t = Math.max(0, clock - p.since); return p.v * t * Math.exp(-t / 45); };      // points: at the first moment the finger already runs, what it moves comes up to its speed
+$("stage").addEventListener("pointerdown", e => {
+  if (pull || e.button || mode === "type" || e.target.closest("button,input,#list,#picture")) return;
+  const own = !!e.target.closest("#sheet"); pull = { id: e.pointerId, x: e.clientX, y: e.clientY, dial: e.clientY > shoreY + 50 * U, trail: [[tick(), e.clientX]], last: e.clientY, kind: "", open: !!on.sheet, own, first: [e.clientX, e.clientY], begun: tick() };
+  if (!own) try { $("stage").setPointerCapture(e.pointerId); } catch { /* the finger is gone already */ }
+  if (mode === "turn" && drive) hold(pull); wake();
+});
+$("stage").addEventListener("pointermove", e => {
+  const p = pull; if (!p || e.pointerId !== p.id) return;
+  if (!p.kind) {
+    const side = Math.abs(e.clientX - p.x), up = Math.abs(e.clientY - p.y); if (Math.max(side, up) < 6) { p.trail = [[tick(), e.clientX]]; p.last = e.clientY; return; }
+    if (p.open || up > side) { p.kind = p.open || mode === "house" && e.clientY < p.y ? "lift" : "none"; if (p.kind === "lift") { if (!p.open) fill(); p.from = now.sheet; p.slip = rate.sheet; p.at = e.clientY; on.sheet = 1; } }      // up instead of sideways: the map and the reason come with the finger
+    else if (mode === "go" && !house) p.kind = "none"; else { p.kind = "turn"; turning(); if (!p.has) hold(p); }
+    if (p.own) try { $("stage").setPointerCapture(e.pointerId); } catch { /* gone */ }
+    const [t, x] = p.trail.at(-1); p.v = clamp(((p.kind === "lift" ? e.clientY : e.clientX) - (p.kind === "lift" ? p.last : x)) / Math.max(4, tick() - t), -3, 3); p.since = tick(); p.trail = [];
+    p.x = e.clientX; p.y = p.top = e.clientY;                              // it begins here, not with a jump over the first points
+  }
+  p.trail.push([tick(), p.kind === "lift" ? e.clientY : e.clientX]); if (p.trail.length > 24) p.trail.shift();
+  if (p.kind === "turn") { p.raw -= (e.clientX - p.x) / (p.dial ? cam.per : cam.s); p.x = e.clientX; }
+  if (p.kind === "lift") p.at = e.clientY;
+  wake();
+});
+const release = e => {
+  const p = pull; if (!p || e.pointerId !== p.id) return; pull = null; wake();
+  if (p.kind === "turn") flick(pace(p), p.dial, p.trail.at(-1)[0]);
+  else if (p.kind === "lift") { stirred = clock; rate.sheet = -pace(p) / travelled(); aims.sheet = null; const at = p.from + (p.first[1] - p.at) / travelled(); want({ sheet: +(at + rate.sheet * 260 > (p.open ? .72 : .28)) }); }      // a short push is enough, either way
+  else if (p.has) rest(clamp(Math.round(p.dial ? cam.year + p.slip * 45 : yearAt(cam.x + p.slip * 45)), FIRST, LAST));
+  else if (p.open && !p.own && !p.kind) want({ sheet: 0 });                // a tap beside the sheet puts it away
+};
+$("stage").addEventListener("pointerup", release); $("stage").addEventListener("pointercancel", release);
+let began = null; $("stage").addEventListener("touchstart", e => { began = e.touches[0]; }, { passive: true });      // Chrome takes a quick push for a page that still runs on, and swallows the next tap, one of four. So it is told that there is nothing to scroll
+$("stage").addEventListener("touchmove", e => { const t = e.touches[0]; if (e.cancelable && !e.target.closest("#picture,#field") && (pull?.kind || Math.hypot(t.clientX - began.clientX, t.clientY - began.clientY) > 15)) e.preventDefault(); }, { passive: false });
+let wheel = 0;
+$("stage").addEventListener("wheel", e => {
+  if (mode === "type" || mode === "go" || now.sheet > .1) return; turning(); const by = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode ? 16 : 1);
+  const year = clamp((drive?.year ?? cam.year) + by * .5 / PER, FIRST, LAST), mine = ++wheel; rest(year, 65, null); drive.wide = true; later(170, () => { if (mine === wheel && mode === "turn" && !pull) rest(Math.round(year)); });
+}, { passive: true });
+addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (now.picture > .1) want({ picture: 0 }); else if (on.sheet) want({ sheet: 0 }); else if (mode === "type") leave(); return; }
+  if (mode === "type") { if (e.key === "Enter" && offers.length && typed === $("field").value) choose(offers[0]); return; }
+  const n = { ArrowLeft: -1, ArrowRight: 1, PageUp: 10, PageDown: -10 }[e.key]; if (n && mode !== "go") { turning(); rest(clamp(Math.round(drive?.year ?? cam.year) + n, FIRST, LAST), 80); }
+});
+function settled() {                                                       // a year has come to rest under the needle
+  if (house && !house.span && house.how !== "?" && house.how !== "!" && Math.round(cam.year) === house.value) { answer(); return; }
+  $("label").textContent = "By"; $("said").innerHTML = shown = upBy(Math.round(cam.year)); want({ said: 1, label: 1 }); aloud();
+}
+
+// ---------- typing
+function open() { offers = []; rise = before === "start" || before === "turn" && !house; $("list").innerHTML = HINT; $("field").value = ""; show("type"); $("field").style.visibility = "visible"; $("field").focus({ preventScroll: true }); }
+function leave() { const back = before; if (back === "house") { show("house"); house && answer(); } else { show(back); if (back === "turn") settled(); } }
+$("slot").onclick = open; $("again").onclick = open; $("leave").onclick = leave;
+function fits() {                                                          // only whole lines above the keyboard
+  const all = [...$("list").querySelectorAll("button")], free = (window.visualViewport?.height ?? innerHeight) - $("list").offsetTop - 4; all.forEach(b => { b.style.display = ""; });
+  all.map(b => b.offsetTop + b.offsetHeight).forEach((low, i) => { if (i > 1 && low > free) all[i].style.display = "none"; });
+}
+window.visualViewport?.addEventListener("resize", () => { if (mode === "type") fits(); });
+$("field").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => search($("field").value), 130); });
+
+// ---------- more about the building: the houses around it
+let around = null;
+const TONE = ["94,62,52", "168,84,68", "201,138,92", "206,176,120", "150,176,166", "104,152,144", "88,132,160", "86,106,166"];
+const fill = () => { $("name").textContent = house.name || "Your building"; $("where").textContent = house.where || ""; $("why").textContent = why(house) || ""; sized(); if (!around) neighbors(); else map(); };
+$("more").onclick = () => { if (house) { fill(); want({ sheet: 1 }); } };
+async function neighbors() {
+  const h = house, size = sizes(); around = { list: [] }; map(); $("right").textContent = "Not yours? Tap the right one."; if (!h.lat) return;
+  try {
+    const list = (await ask(query({ select: "bin,construction_year,feature_code,the_geom", where: `within_circle(the_geom,${h.lat},${h.lon},${Math.ceil(size.reach * 1.25)})`, limit: 500 }))).filter(b => b.the_geom && b.feature_code !== "5110");
+    await Promise.all(list.map(async b => { b.row = await known(b.bin) || outside(b.bin, b.construction_year); }));
+    if (house === h) { around = { list, at: now.sheet > .02 ? clock : clock - 1000 }; map(); wake(); }
+  } catch { if (house === h) { around = null; $("right").textContent = "The city’s building file isn’t answering. Please try again in a minute."; } }      // the next push up asks again
+}
+const sizes = () => { const w = $("map").clientWidth || column; return { w, reach: 82, k: w / 2 / 82 }; };
+function map() {
+  const c = $("map"), m = c.getContext("2d"), { w, k } = sizes(); c.width = w * DPR; c.height = high.map * DPR; if (!around || !house.lat) return;
+  const e = 111320 * Math.cos(house.lat * Math.PI / 180), o = around.at === undefined ? 0 : soft(0, 380, clock - around.at), mine = around.list.find(b => b.bin === house.bin);
+  let cx = house.lon, cy = house.lat; if (mine) { const p = mine.the_geom.coordinates[0][0], a = p.map(q => q[0]), b = p.map(q => q[1]); cx = (Math.min(...a) + Math.max(...a)) / 2; cy = (Math.min(...b) + Math.max(...b)) / 2; }
+  m.setTransform(DPR, 0, 0, DPR, 0, 0);
+  for (const b of [...around.list].sort((a, z) => (a.bin === house.bin) - (z.bin === house.bin))) {
+    const own = b.bin === house.bin, r = b.row, band = r.how === "?" ? -1 : r.how === "o" && r.value || "hapn".includes(r.how) ? bandOf(r.value) : r.value, tone = band < 0 ? "120,124,124" : TONE[band]; b.path = new Path2D();
+    for (const poly of b.the_geom.coordinates) for (const ring of poly) { ring.forEach(([x, y], i) => b.path[i ? "lineTo" : "moveTo"](w / 2 + (x - cx) * e * k, high.map / 2 - (y - cy) * 110950 * k)); b.path.closePath(); }
+    m.fillStyle = `rgba(${tone},${(own ? 1 : .3) * o})`; m.fill(b.path, "evenodd"); m.lineWidth = own ? 1 : .6; m.strokeStyle = own ? `rgba(${INK},${.9 * o})` : `rgba(255,255,255,${.75 * o})`; m.stroke(b.path);
+  }
+}
+$("map").onclick = e => {
+  if (clock - stirred < 300) return;                                      // that was a push, not a tap
+  const box = $("map").getBoundingClientRect(), m = $("map").getContext("2d"), x = (e.clientX - box.left) * DPR, y = (e.clientY - box.top) * DPR, hit = around?.list.find(b => b.path && m.isPointInPath(b.path, x, y, "evenodd"));
+  if (!hit || hit.bin === house.bin) return; m.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const p = hit.the_geom.coordinates[0][0], [lon, lat] = [0, 1].map(i => p.reduce((s, q) => s + q[i], 0) / p.length); house = { ...hit.row, name: "The building you tapped", where: house.where, lon, lat }; around = null; want({ sheet: 0 }); later(200, answer);
+  const h = house; ask(`https://geosearch.planninglabs.nyc/v2/reverse?point.lat=${lat}&point.lon=${lon}&size=10`).then(r => { const f = r.features.find(f => f.properties.addendum?.pad?.bin === hit.bin); if (f) h.name = nice(f.properties.name); }).catch(() => 0);
+};
+
+// ---------- a picture for a Story: 1080 by 1920
+async function compose() {                                                 // whole on every phone, however low its screen is
+  await tiles.all; const h = house, c = document.createElement("canvas"), m = c.getContext("2d"), k = 1080 / 390, shore = 1238, base = 1392, x = cam.x, [,, u1, u2] = h.span || [], s = h.span ? (u1 == null || u2 == null ? cam.s / U : clamp(322 / (u2 - u1), .1, .46)) * 2.42 : Math.min(cam.s / U * 2.2, 388 / Math.max(1, F.shore - (h.y ?? F.shore))); c.width = 1080; c.height = 1920;
+  const sx = u => 540 + (u - x) * s, sy = u => shore + (u - F.shore) * s;
+  m.fillStyle = shade(m, F.skies, x, 1 / s, 1080); m.fillRect(0, 0, 1080, shore); m.fillStyle = shade(m, F.seas, x, 1 / s, 1080); m.fillRect(0, shore, 1080, 1920);
+  for (const o of sheets) if (!o.i) m.drawImage(o.e, sx(o.x), sy(o.y), o.w * s, o.h * s);
+  for (const t of tiles) if (t.ready) m.drawImage(t.i, sx(t.x), sy(t.y), t.w * s, t.h * s);
+  const word = (text, y, font, a = 1, high = 1.22) => { face(m, font); m.fillStyle = `rgba(${INK},${a})`; m.textAlign = "center"; text.split("<br>").forEach((l, i) => m.fillText(l, 540, y + i * parseFloat(font.match(/([\d.]+)px/)[1]) * high)); };
+  const only = h.number !== null && h.number !== undefined;
+  if (h.span) bands(m, sx, sy(F.up), shore, 1080, 1920, s, x, h.span, 1, k, base, 812);
+  word($("label").textContent.replace("Your", "My"), 336, "42px Text");
+  if (h.span && !only) { const [a, b] = h.span, big = "300 164px News"; m.textAlign = "left"; face(m, big); m.letterSpacing = "-5px"; const w1 = m.measureText(a).width, w2 = m.measureText(b).width; m.letterSpacing = "0px"; face(m, "300 62px News"); const w = m.measureText("and").width, l = 540 - (w1 + w2 + w + 64) / 2; m.fillStyle = `rgb(${INK})`; m.fillText("and", l + w1 + 32, 530); face(m, big); m.letterSpacing = "-5px"; m.fillText(a, l, 530); m.fillText(b, l + w1 + w + 64, 530); m.letterSpacing = "0px"; }
+  else { m.letterSpacing = "-10px"; word(only ? h.number + (h.how === "o" && h.value ? "s" : "") : String(h.value), 582, "300 296px News"); m.letterSpacing = "0px"; }
+  word($("said").innerHTML, 704, "400 60px News");
+  if (!h.span) { rule(m, 540, shore + 26, base, 1, k); if (h.x !== undefined) { const end = sy(h.y); if (end > 830) rule(m, 540, 812, end - 8, 1, k); point(m, 540, end, k); } }
+  dial(m, 540, base, cam.year, h.span ? cam.per * s / cam.s : cam.per / V * k, h.span, h.span ? 1 : 0, k, 1, 1080); word("How old is yours?", 1530, "400 52px News");
+  return new Promise(done => c.toBlob(done, "image/jpeg", .92));
+}
+let shot = null;
+$("share").onclick = async () => {
+  if (!house || house.how === "?" || house.how === "!") return; if (mode === "turn") { answer(); return; }
+  const blob = await (house.story || compose()), f = new File([blob], "my building.jpg", { type: "image/jpeg" });
+  if (!FILM && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  if (shot) URL.revokeObjectURL(shot); $("shot").src = shot = URL.createObjectURL(blob); await $("shot").decode().catch(() => 0); want({ picture: 1 });
+};
+if (!FILM && matchMedia("(hover:hover)").matches) $("keep").textContent = "Right-click the picture to save it.";
+$("picture").addEventListener("click", e => { if (e.target.id !== "shot") want({ picture: 0 }); });
+
+// ---------- drawing
+let drawn = 1; const face = (c, font) => { c.font = font.replace(/([\d.]+)px/, (_, n) => n / drawn + "px"); };      // drawn: how much larger a browser inside an app makes the words on a canvas
+const thin = k => k === 1 ? Math.max(1, Math.round(.667 * DPR)) / DPR : .667 * k;
+const rule = (c, x, a, b, o = 1, k = 1) => { if (o < .01 || b <= a) return; const w = thin(k), d = k === 1 ? DPR : 1; c.fillStyle = `rgba(${INK},${o})`; const l = x - w / 2; c.fillRect(k === 1 ? mix(l, Math.round(l * d) / d, crisp) : Math.round(l), a, w, b - a); };
+const point = (c, x, y, k = 1, o = 1, big = 1) => { c.globalAlpha = o; c.beginPath(); c.arc(x, y, 3.5 * k * big, 0, 7); c.fillStyle = "#f8f3ea"; c.fill(); c.lineWidth = k; c.strokeStyle = `rgb(${INK})`; c.stroke(); c.globalAlpha = 1; };
+function dial(c, mid, base, year, per, span, m, k, o, wide) {
+  const from = Math.max(FIRST, Math.floor(year - wide / 2 / per - 1)), till = Math.min(LAST, Math.ceil(year + wide / 2 / per + 1)), half = Math.min(wide / 2, 330 * k); face(c, `${12.5 * k}px Text`); c.textAlign = "center";
+  const [y1, y2] = span ? [span[0] ?? -1e4, span[1] ?? 1e4] : [0, 0];
+  for (let y = from; y <= till; y++) {
+    const x = mid + (y - year) * per, d = Math.abs(x - mid), near = Math.exp(-((d / k / 44) ** 2)), ten = y % 10 === 0, edge = clamp((half + 6 * k - d) / (70 * k), 0, 1), inside = y >= y1 && y <= y2, end = y === y1 || y === y2;
+    const high = mix(9 + 5 * ten * (1 - near) + 21 * near, inside ? 24 : 9 + 5 * ten, m), dark = mix((.42 + .58 * near + .2 * ten) * edge, (end ? 0 : inside ? .75 : .4) * mix(1, edge, .5), m) * (1 - (1 - m) * soft(3.4, 1, d / k) * .9);
+    rule(c, x, base - high * k, base, Math.min(1, dark) * o, k);
+    const own = Math.round(year) === y, clear = soft(35, 50, d / k), text = Math.max(ten ? .74 * clamp((half - 16 * k - d) / (46 * k), 0, 1) * mix(clear, 1, m) * (!end && Math.min(Math.abs(y - y1), Math.abs(y - y2)) * per / k < 34 ? 1 - soft(0, .4, m) : 1) : 0, end ? soft(.4, 1, m) : 0);
+    if (text > .01) { c.fillStyle = `rgba(${INK},${text * o})`; c.fillText(y, x, base + 20.500 * k); }
+  }
+  if (m < 1) { c.fillStyle = `rgba(${INK},${(1 - m) * o})`; c.fillText(clamp(Math.round(year), FIRST, LAST), mid, base + 20.500 * k); }
+}
+function bands(c, sx, top, shore, w, h, s, x, [y1, y2, u1, u2], o, k, base, from) {
+  const a = u1 === null || u1 === undefined ? -9 : sx(u1), b = u2 === null || u2 === undefined ? w + 9 : sx(u2), sky = colorAt(F.skies, x), sea = colorAt(F.seas, x), upper = c.createLinearGradient(0, top, 0, shore), lower = c.createLinearGradient(0, shore, 0, shore + 150 * k);
+  upper.addColorStop(0, `rgba(${sky},0)`); upper.addColorStop(.2, `rgba(${sky},${.84 * o})`); upper.addColorStop(1, `rgba(${sky},${.84 * o})`); lower.addColorStop(0, `rgba(${sea},${.84 * o})`); lower.addColorStop(1, `rgba(${sea},0)`);
+  for (const [l, r] of [[0, a], [b, w]]) if (r > l) { c.fillStyle = upper; c.fillRect(l, top, r - l, shore - top); c.fillStyle = lower; c.fillRect(l, shore, r - l, 150 * k); }
+  const reach = mix(shore, from, land(o)); if (y1 !== null) rule(c, a, reach, base, o, k); if (y2 !== null) rule(c, b, reach, base, o, k);
+}
+let shown = "";
+function draw() {
+  const x = cam.x, s = cam.s, h = house, snap = v => mix(v, Math.round(v * DPR) / DPR, crisp), dx = snap(C - x * s), dy = snap(shoreY - F.shore * s), sx = u => dx + u * s, sy = u => dy + u * s;
+  air(x, s);
+  for (const o of sheets) {
+    const l = sx(o.x), seen = l < W + 40 && l + o.w * s > -40; if (seen !== o.seen) { o.seen = seen; o.e.style.visibility = seen ? "visible" : "hidden"; }
+    if (seen) o.e.style.transform = `translate3d(${l}px,${sy(o.y)}px,0) scale(${o.kx * s},${o.ky * s})`;
+  }
+  for (const t of tiles) if (t.ready && t.o !== t.set) { t.set = t.o; t.i.style.opacity = t.o; }
+  const same = soft(.12, .02, Math.abs(s / SCALE - 1)) * now.flags * calm;
+  for (const m of marks) {
+    const at = sx(m.x); let o = 0;
+    if (m.now && same > .01) {
+      const l = m.now.side > 0 ? at : at - m.w - 6, r = m.now.side > 0 ? at + m.w + 6 : at; o = same * soft(-6, 16, Math.min(l, W - r));
+      if (board === "run" && o > 0) for (const f of m.foes) { const far = Math.abs(sx(f.x) - C); if (far < C) o *= soft(0, 14, far - Math.abs(at - C)); }
+    }
+    if (o < .01) { if (m.o) { m.o = 0; m.e.style.visibility = "hidden"; } continue; }
+    m.e.style.transform = `translate3d(${snap(at)}px,${snap(shoreY + m.now.top)}px,0)`; if (o !== m.o) { m.o = o; m.e.style.opacity = o; m.e.style.visibility = "visible"; }
+  }
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
+  if (h?.span && now.band > .005) bands(g, sx, sy(F.up), shoreY, W, H, s, x, h.span, now.band, 1, baseY, 248 * U);
+  if (now.dial > .005) dial(g, C, baseY, cam.year, cam.per, h?.span, h?.span ? now.band : 0, 1, now.dial, W);
+  rule(g, C, shoreY + 10, baseY, now.needle * (h?.span ? 1 - now.band : 1));
+  if (h?.x !== undefined && !h.span) { const hx = sx(h.x), hy = sy(h.y); if (now.plumb > .005) { const top = 248 * U, p = sail(clamp(drop, 0, 1)); if (hy - 3 > top + 8) rule(g, hx, top, mix(top, hy - 3, p), now.plumb); point(g, hx, hy, 1, now.plumb * soft(.7, .85, drop), 1 + .5 * Math.sin(Math.PI * soft(.7, 1.25, drop))); } if (now.mine > .005 && now.plumb < .5) { rule(g, hx, hy - 40, hy - 3, now.mine); point(g, hx, hy, 1, now.mine); face(g, "13px Text"); g.textAlign = hx > W - 110 ? "right" : "left"; g.fillStyle = `rgba(${INK},${now.mine})`; g.fillText("Your building", hx + (hx > W - 110 ? -6 : 6), hy - 30); } }
+  if (now.dim > .005) { const v = g.createLinearGradient(0, 0, 0, H); v.addColorStop(0, `rgba(${colorAt(F.skies, x)},${.96 * now.dim})`); v.addColorStop(.55, `rgba(${colorAt(F.skies, x)},${.86 * now.dim})`); v.addColorStop(1, `rgba(${colorAt(F.seas, x)},${.8 * now.dim})`); g.fillStyle = v; g.fillRect(0, 0, W, H); }
+  // the year, digit by digit: while it runs every digit has the same width, at rest it is set like type
+  const year = clamp(Math.round(cam.year), FIRST, LAST), fixed = h && (mode === "house" || mode === "go") && !drive && h.number ? h.number : null, text = fixed !== null ? fixed + (h.how === "o" && h.value ? "s" : "") : String(year), size = 112 * U, spans = $("number").children;
+  if (now.number > .003) {
+    const w = [...text].map(d => mix(WIDEST, digit[d] - .035, tight)), all = w.reduce((a, b) => a + b, 0); let at = C - all / 2 * size;
+    for (let i = 0; i < 5; i++) { const d = text[i] || ""; if (spans[i].textContent !== d) spans[i].textContent = d; if (d) { spans[i].style.transform = `translate3d(${at + (w[i] - digit[d]) / 2 * size}px,0,0)`; at += w[i] * size; } }
+  }
+  const slot = $("slot"), y0 = Math.max(H - 89 * V, baseY + 29), up = now.up, way = rise ? up : 1, high = rise ? mix(y0, 20, up) : 20 + 12 * (1 - up), there = rise ? 1 : soft(.45, .95, up); slot.style.transform = `translate3d(0,${high}px,0)`; slot.style.borderColor = `rgba(${INK},${mix(.55, .4, way)})`;
+  const [glass, hint] = slot.children, half = (24 + 11 + hintWide) / 2; glass.style.transform = `translateX(${mix(column / 2 - half, 16, way)}px)`; hint.style.transform = `translateX(${mix(column / 2 - half + 35, 50, way)}px)`; hint.style.opacity = .8 * (1 - soft(.9, 1, way));
+  $("field").style.transform = up > .85 || !rise ? `translateY(${high - 20}px)` : "none"; $("leave").style.transform = `translateY(${high - 20}px)`;      // in its real place while it gets the keyboard, or an iPhone scrolls after it
+  $("shot").style.transform = `translateY(${18 * (1 - now.picture)}px) scale(${mix(.97, 1, now.picture)})`; $("sheet").style.transform = `translate3d(0,${(1 - now.sheet) * travelled()}px,0)`;
+  const free = (...k) => 1 - soft(.02, .25, Math.max(...k.map(k => on[k] ? 0 : now[k]))), late = free("ask", "list", "slot"), title = free("number", "span", "said");
+  const o = { ask: now.ask * title, about: now.about * .82 * title, label: now.label * late, number: now.number * late * free("span"), span: now.span * free("number"), said: now.said * late, slot: now.slot * there, icons: now.icons * (1 - soft(0, .5, now.sheet)), share: h && !"?!".includes(h.how) ? 1 : 0, list: now.list * soft(.96, 1, up) * free("ask") * title, picture: soft(0, .5, now.picture), shot: soft(.42, 1, now.picture), keep: soft(.6, 1, now.picture), sheet: +(now.sheet > .004), field: rise ? soft(.9, 1, up) : now.slot * there, leave: rise ? soft(.6, 1, up) : now.slot * there };
+  for (const k in o) if (last[k] !== o[k]) { last[k] = o[k]; const e = $(k); e.style.opacity = o[k]; e.style.visibility = o[k] < .005 && !(k === "field" && on.up) ? "hidden" : "visible"; }
+  for (const [k, v] of [["slot", on.slot && !on.up], ["icons", on.icons && !on.sheet], ["list", on.list], ["leave", on.up], ["field", on.up], ["picture", on.picture], ["sheet", on.sheet]]) $(k).style.pointerEvents = v ? "auto" : "none";
+  for (const [k, dy] of [["ask", -10], ["about", -10], ["said", 7], ["label", 5], ["span", 0], ["list", 10]]) $(k).style.transform = k === "list" || k === "said" || k === "label" ? `translateY(${(1 - now[k]) * dy}px)` : `translateY(${(1 - now[k]) * dy}px)`;
+  if (on.sheet && around?.at !== undefined && clock - around.at < 460) map();
+}
+let WIDEST = .56; const last = {}, digit = {}; let hintWide = 120;
+
+// ---------- one picture after the other
+function step(ms) {
+  clock += ms; let busy = false;
+  for (const p of plan.filter(p => p.at <= clock)) { plan.splice(plan.indexOf(p), 1); p.f(); } if (plan.length) busy = true;
+  beat = ms;
+  if (pull && (pull.has || pull.kind === "turn")) {                        // what lies under the finger sticks to it, the other follows softly: a year can hold 1,500 buildings or none
+    const p = pull, k = p.dial ? "year" : "x", was = cam[k]; p.raw += p.slip * ms; p.slip *= Math.exp(-ms / 45); p.soft += (SOFT - p.soft) * (1 - Math.exp(-ms / 400)); const raw = p.kind ? p.raw + late(p) / (p.dial ? cam.per : cam.s) : p.raw;
+    cam[k] = p.dial ? within(raw, FIRST, LAST, cam.per) : within(raw, X(FIRST), X(LAST), cam.s); speed[k] = (cam[k] - was) / ms;
+    if (p.dial) spring(cam, speed, "x", X(cam.year), ms, p.soft); else spring(cam, speed, "year", clamp(yearAt(cam.x), FIRST - 5, LAST + 5), ms, p.soft);
+    if (p.kind) home(ms); busy = true;
+  } else if (pull?.kind === "lift") {
+    const p = pull, was = now.sheet; p.from += p.slip * ms; p.slip *= Math.exp(-ms / 45); const v = p.from + (p.top - p.at + late(p)) / travelled();
+    now.sheet = v > 1 ? 1 + 24 * (1 - 1 / ((v - 1) * travelled() / 50 + 1)) / travelled() : Math.max(0, v); rate.sheet = (now.sheet - was) / ms; busy = true;
+  } else if (drive) {
+    const d = drive, x = cam.x, y = cam.year, own = d.year !== undefined; if (d.step(ms)) { Object.assign(speed, { x: 0, s: 0, year: 0, per: 0 }); if (drive === d) drive = null; d.end?.(); } else if (!own) { speed.x = (cam.x - x) / ms; speed.year = (cam.year - y) / ms; }
+    busy = true;
+  }
+  const running = pull && (pull.has || pull.kind === "turn") || drive?.wide, goal = running ? 0 : 1; if (tight !== goal) { tight += (goal - tight) * (1 - Math.exp(-ms / 90)); if (Math.abs(goal - tight) < .002) tight = goal; busy = true; }
+  const sharp = +still(); if (crisp !== sharp) { crisp += (sharp - crisp) * (1 - Math.exp(-ms / 50)); if (Math.abs(sharp - crisp) < .01) crisp = sharp; busy = true; }
+  const quiet = 1 - soft(.7, 1.9, Math.abs(speed.x) * cam.s); if (Math.abs(calm - quiet) > .002) { calm += (quiet - calm) * (1 - Math.exp(-ms / (quiet < calm ? 60 : 190))); busy = true; } else calm = quiet;      // names step back while the city runs
+  if (mode === "turn") { const t = upBy(clamp(Math.round(cam.year), FIRST, LAST)); if (t !== shown) { shown = t; $("said").innerHTML = t; } }
+  const need = mode === "turn" ? "run" : (mode === "start" || mode === "house" && !house?.span) && !drive ? "rest" : ""; if (need && need !== board) { on.flags = 0; if (now.flags < .02) { hang(need); on.flags = 1; } busy = true; } else if (need === "rest" && !on.flags) { hang("rest"); on.flags = 1; busy = true; }
+  if (on.plumb && drop < 1.3) { drop += ms / 620; busy = true; }
+  for (const k in on) {
+    if (k === "sheet" && pull?.kind === "lift") continue;
+    if (aims[k] !== on[k]) { aims[k] = on[k]; const long = reduced ? 60 : !on[k] && away[k] || slow[k] || 340, d = on[k] - now[k], w = rate[k] * long / (d || 1e-9), t = w > 2.5 ? long * 2.5 / w : long; ways[k] = d || rate[k] ? { go: course(now[k], on[k], rate[k], t / BEND), long: t, t: 0 } : null; }
+    const w = ways[k]; if (!w) continue; const was = now[k], t = Math.min(1, (w.t += ms) / w.long); busy = true;
+    if (t === 1) { now[k] = on[k]; rate[k] = 0; ways[k] = null; } else { now[k] = w.go(1 - (1 - t) ** BEND); rate[k] = (now[k] - was) / ms; }
+  }
+  for (const t of tiles) if (t.ready && t.o < 1) { t.o = Math.min(1, t.o + ms / 420); busy = true; }
+  if (around?.at !== undefined && clock - around.at < 460) busy = true;
+  draw(); return busy || !!pull;
+}
+let awake = false, then = 0;
+function wake() { if (!awake && !FILM && W) { awake = true; then = 0; requestAnimationFrame(frame); } }
+function frame(t) { const ms = then ? Math.min(48, t - then) : 16; then = t; if (step(ms)) requestAnimationFrame(frame); else awake = false; }
+
+pictures();
+Promise.all(["300 50px News", "400 50px News", "15px Text"].map(f => document.fonts.load(f, "How 1234567890s"))).then(() => {
+  const line = $("em").getBoundingClientRect(); face(g, "100px Text"); drawn = g.measureText("0123456789").width * line.height / 100 / line.width; if (!(Math.abs(drawn - 1) > .02)) drawn = 1;
+  face(g, "300 100px News"); for (const d of "0123456789s") digit[d] = g.measureText(d).width / 100; WIDEST = Math.max(...[..."0123456789"].map(d => digit[d])) - .035; face(g, "16px Text"); hintWide = g.measureText("Type your address").width;
+  layout(); addEventListener("resize", layout); Object.assign(cam, { year: LAST, x: X(LAST), s: SCALE, per: PER }); on.flags = 0;
+  travel({ year: 2014, x: X(2014) }, 2600, null, null, true); wake(); window.ready = true;
+});
+</script>
+</body>
+</html>
