@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#dfdeda">
 <title>NYC Building Age</title>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wsher0901.github.io/art-display/works/001-nyc-building-age/">
@@ -31,8 +32,11 @@ body{position:fixed;inset:0}
 #city>*{position:absolute;left:0;top:0;display:block;max-width:none;pointer-events:none;transform-origin:0 0;will-change:transform}
 #grain{position:absolute;inset:0;pointer-events:none;background-size:64px}
 #ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#melt{position:absolute;left:0;right:0;top:0;height:130px;background:linear-gradient(#fff,rgba(255,255,255,0));pointer-events:none}
-@media(prefers-color-scheme:dark){#melt{opacity:0}}
+/* Safari paints the strips above and below the page in the color of the fixed thing that lies at that edge, if it is higher than 10 points. So sky, water and sheet end in one even color each, and it goes on to the edges of the screen */
+#melt,#deep,#foot{position:fixed;left:0;right:0;height:12px;pointer-events:none}
+#melt{top:0;background:#dfdeda}#deep{bottom:0;background:#b8bcbb}#foot{bottom:0;background:#e6e6e3;display:none}
+#melt::before,#deep::before,#foot::before{content:"";position:absolute;left:0;right:0;bottom:100%}
+#melt::before{top:100%;bottom:auto;height:118px;background:linear-gradient(#dfdeda,rgba(223,222,218,0))}#deep::before{height:64px;background:linear-gradient(rgba(184,188,187,0),#b8bcbb)}#foot::before{height:10px;background:linear-gradient(rgba(230,230,227,0),#e6e6e3)}
 .flag{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;font-size:calc(13px*var(--z));line-height:1.24;will-change:transform;pointer-events:none;text-shadow:0 0 5px #e4e3e0,0 0 12px #e4e3e0}
 .flag i{position:absolute;background:#20282b;opacity:.8}.flag span{position:absolute}.flag b{font-weight:400;opacity:.68}
 #aloud{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -62,7 +66,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #sheet h2{font:400 calc(25px*var(--z))/1.15 News,serif;letter-spacing:-.012em}#where{opacity:.7;font-size:calc(14px*var(--z))}
 #map{display:block;width:100%;margin:10px 0 2px;touch-action:manipulation;-webkit-mask-image:radial-gradient(closest-side,#000 66%,transparent);mask-image:radial-gradient(closest-side,#000 66%,transparent);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 #right{font-size:calc(13.5px*var(--z));opacity:.7;text-align:center}#why{margin-top:14px}#from{margin-top:12px;font-size:calc(12.5px*var(--z));line-height:1.4;opacity:.62;text-wrap:balance}
-@media(min-width:600px){#sheet{left:50%;right:auto;width:468px;margin-left:-234px}}
+@media(min-width:600px){#sheet{left:50%;right:auto;width:468px;margin-left:-234px}#foot{visibility:hidden}}
 #upright{position:absolute;inset:0;display:none;place-items:center;background:#dfdeda;font:400 calc(24px*var(--z)) News,serif}
 #picture{position:absolute;inset:0;background:rgb(222,222,218);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;touch-action:auto}
 #picture img{max-height:78%;max-width:78%;border-radius:18px;box-shadow:0 14px 50px rgba(34,42,46,.22);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
@@ -75,7 +79,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   <div id="city" aria-hidden="true"></div>
   <i id="grain"></i><canvas id="ink" aria-hidden="true"></canvas>
   <div id="flags" aria-hidden="true"></div>
-  <div id="melt"></div>
+  <i id="melt"></i><i id="deep"></i>
   <h1 class="say" id="ask">How old is<br>your building?</h1>
   <p class="say" id="about">75,000 New York buildings,<br>from oldest to newest.<br>Any address in the five boroughs works.</p>
   <p id="aloud" role="status"></p>
@@ -92,6 +96,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
     <button id="share" aria-label="Share"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 14.600V3.400M8.200 7 12 3.200 15.800 7M7.600 10H5.400v10.600h13.200V10h-2.200"/></svg></button>
   </nav>
   <section id="sheet" aria-label="More about this building"><u></u><div><h2 id="name"></h2><p id="where"></p><canvas id="map"></canvas><p id="right">Not yours? Tap the right one.</p><p id="why"></p><p id="from">Data: City of New York (photo: CC&nbsp;BY&nbsp;4.0, edited), Council on Vertical Urbanism, ©&nbsp;OpenStreetMap. Your address goes only to the city’s own search, and nothing is saved.</p></div></section>
+  <i id="foot"></i>
   <div id="upright">Please turn your phone upright.</div>
   <div id="picture"><img id="shot" alt="A picture with the year of your building"><p id="keep">Press and hold the picture to save it.</p></div>
 </main>
@@ -526,6 +531,7 @@ function draw() {
   const [glass, hint] = slot.children, half = (24 + 11 + hintWide) / 2; glass.style.transform = `translateX(${mix(column / 2 - half, 16, way)}px)`; hint.style.transform = `translateX(${mix(column / 2 - half + 35, 50, way)}px)`; hint.style.opacity = .8 * (1 - soft(.9, 1, way));
   $("field").style.transform = up > .85 || !rise ? `translateY(${high - 20}px)` : "none"; $("leave").style.transform = `translateY(${high - 20}px)`;      // in its real place while it gets the keyboard, or an iPhone scrolls after it
   $("shot").style.transform = `translateY(${18 * (1 - now.picture)}px) scale(${mix(.97, 1, now.picture)})`; $("sheet").style.transform = `translate3d(0,${(1 - now.sheet) * travelled()}px,0)`;
+  const covered = now.sheet * travelled() > 90; if (last.covered !== covered) { last.covered = covered; $("foot").style.display = covered ? "block" : "none"; }      // it has to come and go: only then does Safari look at the color anew
   const free = (...k) => 1 - soft(.02, .25, Math.max(...k.map(k => on[k] ? 0 : now[k]))), late = free("ask", "list", "slot"), title = free("number", "span", "said");
   const o = { ask: now.ask * title, about: now.about * .82 * title, label: now.label * late, number: now.number * late * free("span"), span: now.span * free("number"), said: now.said * late, slot: now.slot * there, icons: now.icons * (1 - soft(0, .5, now.sheet)), share: h && !"?!".includes(h.how) ? 1 : 0, list: now.list * soft(.96, 1, up) * free("ask") * title, picture: soft(0, .5, now.picture), shot: soft(.42, 1, now.picture), keep: soft(.6, 1, now.picture), sheet: +(now.sheet > .004), field: rise ? soft(.9, 1, up) : now.slot * there, leave: rise ? soft(.6, 1, up) : now.slot * there };
   for (const k in o) if (last[k] !== o[k]) { last[k] = o[k]; const e = $(k); e.style.opacity = o[k]; e.style.visibility = o[k] < .005 && !(k === "field" && on.up) ? "hidden" : "visible"; }
